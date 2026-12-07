@@ -522,6 +522,9 @@ footer a:hover{color:#fff}
 .f-acoes{display:flex;flex-wrap:wrap;gap:10px}
 @media (max-width:980px){ .contato-grid{grid-template-columns:1fr;gap:40px} }
 @media (max-width:600px){ .form-contato{padding:26px 20px} .f-acoes .btn{width:100%} }
+/* Páginas internas: espaço para o menu fixo */
+.interna{padding-top:72px}
+
 /* CTA com espaço próprio */
 .cta-secao{padding:110px 0}
 

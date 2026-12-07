@@ -24,7 +24,7 @@ var SITE = {
 
   /* Header sólido ao rolar */
   var header = $("topo");
-  function onScroll(){ header.classList.toggle("solid", window.scrollY > 30); }
+  function onScroll(){ if (!header.classList.contains("fixo")) header.classList.toggle("solid", window.scrollY > 30); }
   onScroll(); window.addEventListener("scroll", onScroll, { passive: true });
 
   /* Menu mobile */
