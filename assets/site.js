@@ -66,6 +66,19 @@ var SITE = {
     }
   }
 
+  /* Nome gigante do rodapé: ajusta o tamanho para ocupar a largura exata */
+  var gigante = document.querySelector(".rod-gigante");
+  function ajustaGigante(){
+    if (!gigante) return;
+    gigante.style.fontSize = "100px";
+    var largura = gigante.parentElement.clientWidth * 0.94;
+    var texto = gigante.scrollWidth;
+    if (texto) gigante.style.fontSize = (100 * largura / texto) + "px";
+  }
+  ajustaGigante();
+  window.addEventListener("resize", ajustaGigante);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(ajustaGigante);
+
   /* Revelação ao rolar */
   var io = new IntersectionObserver(function(entries){
     entries.forEach(function(e){ if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
