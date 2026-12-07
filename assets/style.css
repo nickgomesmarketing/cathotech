@@ -636,6 +636,76 @@ footer a:hover{color:#fff}
   .solo-res{padding:20px 16px}
   .res-acoes .btn{width:100%}
 }
+/* ===== Simulador V2 (desenho técnico) ===== */
+.sim2{background:#fff;border:1px solid var(--nevoa);border-radius:24px;padding:36px;display:grid;gap:26px;box-shadow:0 30px 60px -44px rgba(11,34,51,.4)}
+.sim2-topo{display:flex;justify-content:space-between;align-items:flex-end;gap:28px;flex-wrap:wrap}
+.sim2-titulo{flex:1 1 360px}
+.sim2-rot{font-size:13px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--sinal-escuro);margin-bottom:8px}
+.sim2 h3{font-size:clamp(28px,3.2vw,38px);margin-bottom:6px}
+.sim2-desc{color:var(--texto-suave);font-size:16.5px}
+.sim2-kpis{display:flex;gap:0;margin:0}
+.sim2-kpis > div{padding:2px 24px;border-left:1px solid var(--nevoa)}
+.sim2-kpis > div:first-child{border-left:0;padding-left:0}
+.sim2-kpis dt{font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--texto-suave);white-space:nowrap}
+.sim2-kpis dd{margin:4px 0 0;font-family:var(--head);font-size:38px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;color:var(--texto);transition:color .3s}
+.sim2-fig{margin:0;border:1px solid var(--nevoa);border-radius:16px;overflow:hidden;background:#FCFDFD}
+.sim2-svg{display:block;width:100%;height:auto;touch-action:pan-y;cursor:crosshair;outline:none}
+.sim2-svg:focus-visible{box-shadow:inset 0 0 0 3px var(--sinal)}
+.sim2-svg text{font-family:var(--body)}
+.s2-mini{font-weight:600;letter-spacing:.08em;fill:#4F6474}
+.s2-eixo{fill:#4F6474;font-variant-numeric:tabular-nums}
+.s2-num{font-family:var(--head);font-weight:700;fill:#0B2233;font-variant-numeric:tabular-nums}
+.s2-chamada{font-weight:700;fill:#fff}
+.s2-halo{paint-order:stroke;stroke:#FCFDFD;stroke-width:4px;stroke-linejoin:round}
+.s2-fluxo path{animation:fluxo var(--fluxo,1.6s) linear infinite;transition:opacity .35s}
+.sim2-svg.parado .s2-fluxo path{animation:none}
+@keyframes fluxo{to{stroke-dashoffset:-20}}
+.sim2-legenda{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding:12px 18px;border-top:1px solid var(--nevoa);font-size:13.5px;color:var(--texto-suave);background:#fff}
+.sim2-legenda span{display:inline-flex;align-items:center;gap:7px}
+.sim2-legenda b{width:19px;height:19px;border-radius:50%;background:var(--abismo);color:#fff;font-size:11px;display:grid;place-items:center}
+.sim2-legenda i{width:22px;height:8px;border-radius:4px}
+.sim2-legenda .sep{width:1px;height:18px;background:var(--nevoa)}
+.sim2-ctrl{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:32px}
+.c-tit{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-weight:600;font-size:15px;margin-bottom:12px}
+.c-tit output{font-family:var(--head);font-size:26px;font-weight:700;font-variant-numeric:tabular-nums}
+.sim2-range{-webkit-appearance:none;appearance:none;width:100%;height:4px;border-radius:4px;cursor:pointer;background:linear-gradient(90deg,var(--abismo) var(--p,30%),#DCE5EA var(--p,30%));outline:none;margin:12px 0}
+.sim2-range::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--sinal);border:3px solid #fff;box-shadow:0 0 0 1.5px var(--abismo),0 4px 10px rgba(11,34,51,.25);cursor:grab}
+.sim2-range::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--sinal);border:3px solid #fff;box-shadow:0 0 0 1.5px var(--abismo);cursor:grab}
+.sim2-range:focus-visible{outline:3px solid var(--sinal);outline-offset:8px}
+.c-escala{display:flex;justify-content:space-between;font-size:12.5px;color:var(--texto-suave);font-variant-numeric:tabular-nums;border-top:1px solid var(--nevoa);padding-top:6px;margin-top:4px}
+.sim2-seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:1px solid #C9D5DC;border-radius:10px;overflow:hidden}
+.sim2-seg button{border:0;border-left:1px solid #C9D5DC;background:#fff;font:600 14.5px var(--body);color:var(--texto);padding:11px 6px;cursor:pointer;transition:background .2s,color .2s}
+.sim2-seg button:first-child{border-left:0}
+.sim2-seg button:hover{background:#F4F7F9}
+.sim2-seg button[aria-pressed="true"]{background:var(--abismo);color:#fff}
+.c-nota{font-size:13.5px;color:var(--texto-suave);margin-top:8px;line-height:1.45}
+.sim2-status{display:flex;align-items:center;gap:16px;padding:18px 20px;border-radius:14px;background:#F6F8F9;border:1px solid var(--nevoa);transition:background .3s,border-color .3s}
+.sim2-status .dot{width:12px;height:12px;border-radius:50%;flex:none;background:var(--aco-claro);box-shadow:0 0 0 5px rgba(111,135,150,.15)}
+.sim2-status p{flex:1;font-size:15.5px;line-height:1.5;color:var(--texto)}
+.sim2-status b{font-weight:700}
+.sim2-status .btn{flex:none}
+.sim2-status.ok{background:#EEF8F3;border-color:#CBEBDD}.sim2-status.ok .dot{background:#2FA57A;box-shadow:0 0 0 5px rgba(47,165,122,.18)}
+.sim2-status.alerta{background:#FFF8E8;border-color:#F6E2AE}.sim2-status.alerta .dot{background:#E3A21A;box-shadow:0 0 0 5px rgba(227,162,26,.2)}
+.sim2-status.perigo{background:#FDF1ED;border-color:#F5D3C8}.sim2-status.perigo .dot{background:#D9613F;box-shadow:0 0 0 5px rgba(217,97,63,.18)}
+.sim2-nota{font-size:12.5px;color:var(--texto-suave);line-height:1.5;margin-top:-10px}
+.sim2 + .lab{margin-top:32px}
+@media (max-width:980px){
+  .sim2-ctrl{grid-template-columns:1fr 1fr}
+  .sim2-ctrl .c-bloco:first-child{grid-column:1/-1}
+}
+@media (max-width:600px){
+  .sim2{padding:22px 16px;border-radius:20px;gap:22px}
+  .sim2-kpis{width:100%}
+  .sim2-kpis > div{flex:1;padding:2px 10px}
+  .sim2-kpis dt{font-size:10.5px;letter-spacing:.06em;white-space:normal}
+  .sim2-kpis dd{font-size:23px;white-space:nowrap}
+  .sim2-fig{margin:0 -6px}
+  .sim2-legenda{gap:6px 14px;font-size:12.5px;padding:10px 12px}
+  .sim2-legenda .sep{display:none}
+  .sim2-ctrl{grid-template-columns:1fr;gap:24px}
+  .sim2-status{flex-wrap:wrap}
+  .sim2-status .btn{width:100%}
+}
 /* CTA com espaço próprio */
 .cta-secao{padding:110px 0}
 
@@ -688,7 +758,7 @@ footer a:hover{color:#fff}
 }
 
 @media (prefers-reduced-motion:reduce){
-  .cena .bolhas circle,.cena .lascas rect{animation:none!important}
+  .cena .bolhas circle,.cena .lascas rect,.s2-fluxo path{animation:none!important}
   *,*::before,*::after{animation:none!important;transition:none!important}
   .rv{opacity:1;transform:none}
   .grafico .curva{stroke-dashoffset:0}

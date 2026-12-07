@@ -71,43 +71,52 @@
 <section class="secao" id="ferramentas">
   <div class="wrap">
     <div class="secao-head rv">
-      <div><p class="kicker">Ferramentas</p><h2>Veja a corrosão<br>acontecer (e parar)</h2></div>
-      <p class="lead">Dois jeitos práticos de entender a proteção catódica: um simulador para mexer à vontade e uma calculadora para usar no campo.</p>
+      <div><p class="kicker">Ferramentas</p><h2>Entenda e meça<br>na prática</h2></div>
+      <p class="lead">Um simulador para entender como a proteção catódica se comporta ao longo do duto e uma calculadora para usar no campo.</p>
     </div>
 
     <!-- SIMULADOR -->
-    <article class="lab rv" id="simulador">
-      <header class="lab-head">
-        <span class="lab-num">01</span>
-        <div class="lab-tit"><h3>Simulador de proteção catódica</h3><p>Ligue o retificador e acompanhe o duto deixando de enferrujar, trecho por trecho.</p></div>
-        <span class="desafio"><svg><use href="#i-alvo"/></svg>Desafio: proteja 100% do duto sem passar do ponto</span>
-      </header>
-
-      <div class="cena-wrap" id="cena-wrap">
-        <svg class="cena" id="cena" role="img" aria-label="Cena: retificador, leito de ânodos e duto de aço enterrado. O duto aparece enferrujado onde não está protegido."></svg>
-        <div class="selo" id="selo" hidden>Duto protegido!</div>
+    <article class="sim2 rv" id="simulador">
+      <div class="sim2-topo">
+        <div class="sim2-titulo">
+          <p class="sim2-rot">01 · Simulador</p>
+          <h3>Proteção catódica por corrente impressa</h3>
+          <p class="sim2-desc">Ajuste o retificador e veja como o potencial se distribui ao longo do duto.</p>
+        </div>
+        <dl class="sim2-kpis">
+          <div><dt>Corrente</dt><dd id="k-i">6,0 A</dd></div>
+          <div><dt>Trecho protegido</dt><dd id="sim-cob">0%</dd></div>
+          <div><dt>Potencial no fim</dt><dd id="k-fim">−0,77 V</dd></div>
+        </dl>
       </div>
 
-      <div class="painel-ctrl">
-        <div class="ctrl-bloco">
-          <label class="ctrl-tit" for="sim-i">Corrente do retificador</label>
-          <div class="fader-linha">
-            <input type="range" class="fader" id="sim-i" min="0" max="20" step="0.5" value="6">
-            <output class="lcd" id="sim-i-val" for="sim-i">6,0 A</output>
-          </div>
-          <div class="fader-marcas"><span>desligado</span><span>no máximo</span></div>
+      <figure class="sim2-fig">
+        <svg class="sim2-svg" id="sim2" tabindex="0" role="img" aria-label="Corte do terreno com retificador, leito de ânodos e duto enterrado, e abaixo o gráfico do potencial ao longo do duto. Passe o cursor para ler o valor em cada ponto."></svg>
+        <figcaption class="sim2-legenda">
+          <span><b>1</b>Retificador</span><span><b>2</b>Leito de ânodos</span><span><b>3</b>Duto de aço revestido</span>
+          <span class="sep" aria-hidden="true"></span>
+          <span><i style="background:#D9613F"></i>Abaixo do critério</span><span><i style="background:#2FA57A"></i>Protegido</span><span><i style="background:#8E72E0"></i>Sobreproteção</span>
+        </figcaption>
+      </figure>
+
+      <div class="sim2-ctrl">
+        <div class="c-bloco">
+          <div class="c-tit"><label for="sim-i">Corrente do retificador</label><output id="sim-i-val" for="sim-i">6,0 A</output></div>
+          <input type="range" class="sim2-range" id="sim-i" min="0" max="20" step="0.5" value="6">
+          <div class="c-escala" aria-hidden="true"><span>0</span><span>5</span><span>10</span><span>15</span><span>20 A</span></div>
         </div>
-        <div class="ctrl-bloco">
-          <span class="ctrl-tit" id="lbl-rev">Como está o revestimento do duto?</span>
-          <div class="opcoes-rev" role="group" aria-labelledby="lbl-rev" id="sim-rev">
-            <button type="button" data-v="bom" aria-pressed="false"><svg viewBox="0 0 120 20" aria-hidden="true"><rect x="2" y="4" width="116" height="12" rx="6" fill="#2E4A5C"/><rect x="2" y="4" width="116" height="4" rx="2" fill="#4c6a7d"/></svg><b>Novo</b><small>revestimento bom</small></button>
-            <button type="button" data-v="medio" aria-pressed="true"><svg viewBox="0 0 120 20" aria-hidden="true"><rect x="2" y="4" width="116" height="12" rx="6" fill="#2E4A5C"/><rect x="2" y="4" width="116" height="4" rx="2" fill="#4c6a7d"/><circle cx="34" cy="11" r="2.6" fill="#B0603A"/><circle cx="80" cy="9" r="2" fill="#B0603A"/></svg><b>Alguns anos de uso</b><small>revestimento médio</small></button>
-            <button type="button" data-v="ruim" aria-pressed="false"><svg viewBox="0 0 120 20" aria-hidden="true"><rect x="2" y="4" width="116" height="12" rx="6" fill="#2E4A5C"/><rect x="2" y="4" width="116" height="4" rx="2" fill="#4c6a7d"/><ellipse cx="22" cy="10" rx="7" ry="4" fill="#B0603A"/><ellipse cx="58" cy="11" rx="10" ry="4.5" fill="#9b4a26"/><circle cx="92" cy="9" r="3.5" fill="#B0603A"/><circle cx="104" cy="12" r="2.4" fill="#C9784A"/></svg><b>Danificado</b><small>revestimento ruim</small></button>
+        <div class="c-bloco">
+          <div class="c-tit"><span id="lbl-rev">Revestimento do duto</span></div>
+          <div class="sim2-seg" role="group" aria-labelledby="lbl-rev" id="sim-rev">
+            <button type="button" data-v="bom" aria-pressed="false">Bom</button>
+            <button type="button" data-v="medio" aria-pressed="true">Médio</button>
+            <button type="button" data-v="ruim" aria-pressed="false">Ruim</button>
           </div>
+          <p class="c-nota" id="rev-nota"></p>
         </div>
-        <div class="ctrl-bloco">
-          <span class="ctrl-tit" id="lbl-ext">Tamanho do duto</span>
-          <div class="chips-ext" role="group" aria-labelledby="lbl-ext" id="sim-ext">
+        <div class="c-bloco">
+          <div class="c-tit"><span id="lbl-ext">Extensão do duto</span></div>
+          <div class="sim2-seg" role="group" aria-labelledby="lbl-ext" id="sim-ext">
             <button type="button" data-v="5" aria-pressed="false">5 km</button>
             <button type="button" data-v="10" aria-pressed="true">10 km</button>
             <button type="button" data-v="20" aria-pressed="false">20 km</button>
@@ -115,31 +124,12 @@
         </div>
       </div>
 
-      <div class="lab-fim">
-        <div class="barra-prot">
-          <div class="barra-topo"><span>Duto protegido</span><b id="sim-cob">0%</b></div>
-          <div class="barra-trilho"><i id="sim-cob-barra"></i></div>
-        </div>
-        <div class="kato-dica" id="sim-msg" role="status" aria-live="polite">
-          <span class="av" aria-hidden="true"><svg><use href="#i-kato"/></svg></span>
-          <div class="balao"><b id="sim-msg-t"></b><span id="sim-msg-p"></span></div>
-        </div>
+      <div class="sim2-status" id="sim-msg" role="status" aria-live="polite">
+        <span class="dot" aria-hidden="true"></span>
+        <p><b id="sim-msg-t"></b> <span id="sim-msg-p"></span></p>
+        <a class="btn btn-escuro" id="sim-cta" href="#" target="_blank" rel="noopener">Dimensionar meu sistema</a>
       </div>
-
-      <div class="lab-acoes">
-        <a class="btn btn-sinal" id="sim-cta" href="#" target="_blank" rel="noopener"><svg><use href="#i-wpp"/></svg>Quero dimensionar o meu</a>
-        <details class="tecnico">
-          <summary>Ver detalhes técnicos</summary>
-          <div class="tec-corpo">
-            <div class="tec-stats">
-              <span>Perto do retificador<b id="sim-ini">−0,55 V</b></span>
-              <span>No fim do duto<b id="sim-fim">−0,55 V</b></span>
-            </div>
-            <svg class="sim-grafico" id="sim-graf" viewBox="0 0 480 250" role="img" aria-label="Gráfico do potencial ao longo do duto"></svg>
-            <p class="sim-nota">Modelo educativo e simplificado. Potenciais medidos contra eletrodo de cobre/sulfato de cobre; o critério usual de proteção do aço é −0,85 V ou mais negativo. O dimensionamento real depende de medições de campo e de projeto de engenharia.</p>
-          </div>
-        </details>
-      </div>
+      <p class="sim2-nota">Modelo educativo simplificado. Potenciais em volts contra eletrodo de cobre/sulfato de cobre; critério usual de proteção do aço: −0,85 V ou mais negativo. O dimensionamento real depende de medições de campo e de projeto de engenharia.</p>
     </article>
 
     <!-- CALCULADORA -->

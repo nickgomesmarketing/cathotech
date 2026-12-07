@@ -10,339 +10,267 @@ var SIM = {
   limProtecao: 0.85,   // critério −850 mV
   limSobre: 1.20,      // acima disso (em módulo), risco de sobreproteção
   revestimento: {      // R0 = deslocamento por ampère (V/A) | L = comprimento de atenuação (km)
-    bom:   { R0: 0.12, L: 40, nome: "bom" },
-    medio: { R0: 0.07, L: 15, nome: "médio" },
-    ruim:  { R0: 0.04, L: 6,  nome: "ruim" }
+    bom:   { R0: 0.12, L: 40, nome: "bom",   nota: "Revestimento íntegro: a corrente alcança longas distâncias." },
+    medio: { R0: 0.07, L: 15, nome: "médio", nota: "Revestimento com alguns anos de uso e pequenas falhas." },
+    ruim:  { R0: 0.04, L: 6,  nome: "ruim",  nota: "Revestimento danificado: a corrente se perde perto do retificador." }
   },
-  whatsapp: "5522998103245",
-  // O que o Kato fala em cada situação
-  falas: {
-    desligado: ["Retificador desligado", "Sem corrente, o duto inteiro vai enferrujando aos poucos. Arraste a corrente para cima e veja o que acontece."],
-    falta:     ["Quase lá!", "O começo do duto já está protegido, mas o final continua enferrujando. Dá mais um pouco de corrente."],
-    sobra:     ["Opa, passou do ponto", "Perto do retificador tem corrente demais: aparecem bolhas no duto e o revestimento pode descolar. Diminua um pouco."],
-    ambos:     ["Um retificador só não dá conta", "O começo passa do ponto e o final continua enferrujando. Na vida real, a saída é mais um ponto de injeção de corrente ou recuperar o revestimento. É aí que entra o projeto de engenharia."],
-    ok:        ["Missão cumprida!", "O duto inteiro está protegido, sem exagero. É exatamente isso que um bom projeto de proteção catódica busca."]
-  }
+  whatsapp: "5522998103245"
 };
 
 (function(){
   var $ = function(id){ return document.getElementById(id); };
   var NS = "http://www.w3.org/2000/svg";
-  var COR = { corr: "#E8684A", prot: "#3FB58A", sobre: "#A98BF5" };
+  var COR = { corr: "#D9613F", prot: "#2FA57A", sobre: "#8E72E0" };
   var reduz = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var est = { I: 6, rev: "medio", ext: 10, sonda: .9 };   // sonda: posição do medidor (0 a 1 ao longo do duto)
-  var slider = $("sim-i"), cena = $("cena"), wrap = $("cena-wrap");
-  if (!cena) return;
+  var svg = $("sim2"), slider = $("sim-i");
+  if (!svg) return;
+  var est = { I: 6, rev: "medio", ext: 10, cursor: .92 };
+  var G = {}, linhas = [], compactoAtual = null;
 
   function E(x){ var r = SIM.revestimento[est.rev]; return SIM.eNatural + est.I * r.R0 * Math.exp(-x / r.L); }
   function estado(m){ return m < SIM.limProtecao ? "corr" : (m > SIM.limSobre ? "sobre" : "prot"); }
-  function fmtV(m){ return "−" + m.toFixed(2).replace(".", ",") + " V"; }
-  function fmtN(v, c){ return v.toFixed(c).replace(".", ","); }
+  function n(v, c){ return v.toFixed(c).replace(".", ","); }
+  function fmtV(m){ return "−" + n(m, 2) + " V"; }
+  function km(v){ return (v < 10 && v % 1 ? n(v, 1) : n(v, v % 1 ? 1 : 0)) + " km"; }
   function el(tag, attrs, pai, txt){
-    var n = document.createElementNS(NS, tag);
-    for (var k in attrs) n.setAttribute(k, attrs[k]);
-    if (txt != null) n.textContent = txt;
-    if (pai) pai.appendChild(n);
-    return n;
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (txt != null) e.textContent = txt;
+    if (pai) pai.appendChild(e);
+    return e;
   }
-  // números "aleatórios" sempre iguais, para as pedrinhas não mudarem de lugar
-  var semente = 7;
-  function rnd(){ semente = (semente * 9301 + 49297) % 233280; return semente / 233280; }
+  // ponto (km) onde o potencial cruza um valor, ou null se não cruza
+  function cruza(alvo){
+    var r = SIM.revestimento[est.rev], a = est.I * r.R0, d = alvo - SIM.eNatural;
+    if (a <= 0 || d <= 0 || a <= d) return null;
+    var x = -r.L * Math.log(d / a);
+    return x > 0 && x < est.ext ? x : null;
+  }
 
-  /* ---------- Cena ilustrada ---------- */
-  var G = {};          // medidas da cena
-  var segs = [];       // trechos do duto
-  var trilhas = [];    // caminhos da corrente pelo solo
-  var particulas = [];
+  /* ---------- Desenho ---------- */
+  function monta(){
+    var c = svg.parentNode.clientWidth < 640;
+    var W = c ? 480 : 1000, H = c ? 520 : 470, f = c ? 1.4 : 1;
+    G = { W: W, H: H, f: f, x0: c ? 132 : 210, x1: W - (c ? 18 : 34), solo: c ? 84 : 72, py: c ? 196 : 182, pr: c ? 12 : 11,
+          gy0: c ? 300 : 292, gy1: H - (c ? 46 : 36), mmin: .4, mmax: 1.6 };
+    svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+    svg.innerHTML = ""; linhas = [];
+    var t = function(px){ return (px * f).toFixed(1) + "px"; };
 
-  function montaCena(){
-    var compacto = wrap.clientWidth < 620;
-    var W = compacto ? 470 : 900, H = compacto ? 330 : 340, k = compacto ? 1.15 : 1;
-    G = { W: W, H: H, k: k, solo: compacto ? 122 : 104, x0: compacto ? 140 : 190, x1: W - 16, y: compacto ? 240 : 238, r: compacto ? 13 : 15 };
-    cena.setAttribute("viewBox", "0 0 " + W + " " + H);
-    cena.innerHTML = ""; segs = []; trilhas = []; particulas = []; semente = 7;
+    var defs = el("defs", {}, svg);
+    var hach = el("pattern", { id: "hachura", width: 9, height: 9, patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)" }, defs);
+    el("line", { x1: 0, y1: 0, x2: 0, y2: 9, stroke: "#2E4A5C", "stroke-width": .7, opacity: .16 }, hach);
+    G.grad = el("linearGradient", { id: "duto-cor", x1: 0, y1: 0, x2: 1, y2: 0 }, defs);
+    var vol = el("linearGradient", { id: "duto-vol", x1: 0, y1: 0, x2: 0, y2: 1 }, defs);
+    el("stop", { offset: 0, "stop-color": "#fff", "stop-opacity": .45 }, vol);
+    el("stop", { offset: .45, "stop-color": "#fff", "stop-opacity": 0 }, vol);
+    el("stop", { offset: 1, "stop-color": "#0B2233", "stop-opacity": .28 }, vol);
 
-    var defs = el("defs", {}, cena);
-    var g1 = el("linearGradient", { id: "ceu", x1: 0, y1: 0, x2: 0, y2: 1 }, defs);
-    el("stop", { offset: 0, "stop-color": "#D9E9F2" }, g1); el("stop", { offset: 1, "stop-color": "#F3F7F9" }, g1);
-    var g2 = el("linearGradient", { id: "terra", x1: 0, y1: 0, x2: 0, y2: 1 }, defs);
-    el("stop", { offset: 0, "stop-color": "#CDAE84" }, g2); el("stop", { offset: 1, "stop-color": "#9C7651" }, g2);
-    var g3 = el("linearGradient", { id: "aco", x1: 0, y1: 0, x2: 0, y2: 1 }, defs);
-    el("stop", { offset: 0, "stop-color": "#7E95A3" }, g3); el("stop", { offset: .35, "stop-color": "#DDE6EC" }, g3); el("stop", { offset: 1, "stop-color": "#4F6676" }, g3);
-    var pat = el("pattern", { id: "ferrugem", width: 97, height: 30, patternUnits: "userSpaceOnUse" }, defs);
-    el("rect", { width: 97, height: 30, fill: "#A85A34" }, pat);
-    [[8,8,9,5,"#7A3418"],[30,20,14,6,"#8E4020"],[52,6,7,4,"#C77B47"],[70,22,10,5,"#D08A55"],[86,10,8,6,"#7A3418"],[18,25,6,3,"#C77B47"],[44,14,4,3,"#E0A06A"],[62,13,5,3,"#6B2C12"],[92,26,5,3,"#8E4020"]].forEach(function(c){
-      el("ellipse", { cx: c[0], cy: c[1], rx: c[2], ry: c[3], fill: c[4] }, pat);
+    // ---- corte do terreno ----
+    el("rect", { x: 0, y: G.solo, width: W, height: G.gy0 - 34 - G.solo, fill: "#F1ECE3" }, svg);
+    el("rect", { x: 0, y: G.solo, width: W, height: G.gy0 - 34 - G.solo, fill: "url(#hachura)" }, svg);
+    el("line", { x1: 0, x2: W, y1: G.solo, y2: G.solo, stroke: "#2E4A5C", "stroke-width": 1.6 }, svg);
+    var sim = "";
+    for (var hx = 6; hx < W; hx += 26) sim += "M" + hx + " " + (G.solo + 1) + " l-7 9 M" + (hx + 6) + " " + (G.solo + 1) + " l-7 9 M" + (hx + 12) + " " + (G.solo + 1) + " l-7 9 ";
+    el("path", { d: sim, stroke: "#2E4A5C", "stroke-width": .9, opacity: .55 }, svg);
+    if (!c) el("text", { x: W - 8, y: G.solo - 8, "text-anchor": "end", "class": "s2-mini", style: "font-size:" + t(11) }, svg, "NÍVEL DO TERRENO");
+
+    // retificador (1)
+    var rx = c ? 14 : 36, rw = c ? 72 : 78, rh = c ? 46 : 44, ry = G.solo - rh - 14;
+    el("line", { x1: rx + rw / 2, x2: rx + rw / 2, y1: ry + rh, y2: G.solo, stroke: "#2E4A5C", "stroke-width": 1.4 }, svg);
+    el("rect", { x: rx, y: ry, width: rw, height: rh, rx: 4, fill: "#fff", stroke: "#0B2233", "stroke-width": 1.6 }, svg);
+    G.trI = el("text", { x: rx + rw / 2, y: ry + 26, "text-anchor": "middle", "class": "s2-num", style: "font-size:" + t(15) }, svg, "6,0 A");
+    el("text", { x: rx + 9, y: ry + rh - 6, "class": "s2-mini", style: "font-size:" + t(10) + ";fill:#C0392B" }, svg, "+");
+    el("text", { x: rx + rw - 9, y: ry + rh - 6, "text-anchor": "end", "class": "s2-mini", style: "font-size:" + t(11) }, svg, "−");
+    G.led = el("circle", { cx: rx + rw - 9, cy: ry + 9, r: 3.2, fill: COR.prot }, svg);
+
+    // leito de ânodos (2)
+    var ax = rx + 10, ay = G.py - 34, aw = rw - 20, ah = 70;
+    el("rect", { x: ax - 6, y: ay - 6, width: aw + 12, height: ah + 12, rx: 6, fill: "#E6DDCF", stroke: "#2E4A5C", "stroke-width": 1, "stroke-dasharray": "4 3" }, svg);
+    [0, .5, 1].forEach(function(p){ el("rect", { x: ax + p * (aw - 8), y: ay, width: 8, height: ah, rx: 2, fill: "#2E4A5C" }, svg); });
+    G.anodo = { x: ax + aw / 2, y: G.py };
+
+    // cabos
+    el("path", { d: "M" + (rx + 14) + " " + (ry + rh) + " V " + (G.solo + 14) + " H " + (ax + aw / 2) + " V " + (ay - 6), fill: "none", stroke: "#C0392B", "stroke-width": 1.5 }, svg);
+    el("path", { d: "M" + (rx + rw - 14) + " " + (ry + rh) + " V " + (G.solo + 22) + " H " + (G.x0 + 14) + " V " + (G.py - G.pr), fill: "none", stroke: "#0B2233", "stroke-width": 1.5 }, svg);
+
+    // linhas de corrente (do leito de ânodos ao duto)
+    var gL = el("g", { "class": "s2-fluxo" }, svg);
+    for (var i = 0; i < 9; i++) {
+      var fr = (i + .5) / 9, tx = G.x0 + 14 + Math.pow(fr, 1.25) * (G.x1 - G.x0 - 28);
+      var baixo = Math.min(G.gy0 - 42, G.py + 26 + fr * (G.gy0 - 60 - G.py));
+      var p = el("path", { d: "M" + (ax + aw + 6) + " " + (G.py + 6) + " C " + (ax + aw + 40) + " " + baixo + ", " + (tx - 40) + " " + baixo + ", " + tx + " " + (G.py + G.pr + 1),
+        fill: "none", stroke: "#D99A0F", "stroke-width": 1.2, "stroke-dasharray": "3 7" }, gL);
+      linhas.push({ fr: (tx - G.x0) / (G.x1 - G.x0), el: p });
+    }
+
+    // duto (3)
+    G.duto = el("rect", { x: G.x0, y: G.py - G.pr, width: G.x1 - G.x0, height: G.pr * 2, rx: G.pr, fill: "url(#duto-cor)" }, svg);
+    el("rect", { x: G.x0, y: G.py - G.pr, width: G.x1 - G.x0, height: G.pr * 2, rx: G.pr, fill: "url(#duto-vol)", stroke: "#0B2233", "stroke-width": 1.2 }, svg);
+
+    // chamadas numeradas
+    function chamada(num, x, y, lx, ly){
+      el("line", { x1: x, y1: y, x2: lx, y2: ly, stroke: "#0B2233", "stroke-width": .9 }, svg);
+      el("circle", { cx: lx, cy: ly, r: 9 * Math.min(f, 1.25), fill: "#0B2233" }, svg);
+      el("text", { x: lx, y: ly + 3.8 * Math.min(f, 1.25), "text-anchor": "middle", "class": "s2-chamada", style: "font-size:" + t(10.5) }, svg, num);
+    }
+    chamada("1", rx + rw, ry + 6, rx + rw + 22, ry - 8);
+    chamada("2", ax + aw + 6, ay + ah, ax + aw + 26, ay + ah + 22);
+    chamada("3", G.x0 + (G.x1 - G.x0) * .62, G.py - G.pr, G.x0 + (G.x1 - G.x0) * .62 + 18, G.py - G.pr - 26);
+
+    // ---- régua de distância ----
+    var ry2 = G.gy0 - 22;
+    el("line", { x1: G.x0, x2: G.x1, y1: ry2, y2: ry2, stroke: "#6F8796", "stroke-width": 1 }, svg);
+    G.regua = el("g", {}, svg);
+
+    // ---- gráfico do potencial (mesma escala do duto) ----
+    var gy = function(m){ return G.gy0 + (Math.min(Math.max(m, G.mmin), G.mmax) - G.mmin) / (G.mmax - G.mmin) * (G.gy1 - G.gy0); };
+    G.gy = gy;
+    el("rect", { x: G.x0, y: gy(SIM.limProtecao), width: G.x1 - G.x0, height: gy(SIM.limSobre) - gy(SIM.limProtecao), fill: "rgba(47,165,122,.10)" }, svg);
+    [[SIM.limProtecao, "−0,85 V  critério de proteção"], [SIM.limSobre, "−1,20 V  limite de sobreproteção"]].forEach(function(l){
+      el("line", { x1: G.x0, x2: G.x1, y1: gy(l[0]), y2: gy(l[0]), stroke: "#2FA57A", "stroke-width": 1, "stroke-dasharray": "5 4" }, svg);
+      el("text", { x: G.x1 - 4, y: gy(l[0]) - 5, "text-anchor": "end", "class": "s2-mini s2-halo", style: "font-size:" + t(c ? 9.5 : 10.5) + ";fill:#23845F" }, svg, c ? l[1].split("  ")[0] : l[1]);
     });
-    var g4 = el("linearGradient", { id: "sombra", x1: 0, y1: 0, x2: 0, y2: 1 }, defs);
-    el("stop", { offset: 0, "stop-color": "#fff", "stop-opacity": .28 }, g4); el("stop", { offset: .35, "stop-color": "#fff", "stop-opacity": 0 }, g4);
-    el("stop", { offset: .7, "stop-color": "#000", "stop-opacity": 0 }, g4); el("stop", { offset: 1, "stop-color": "#000", "stop-opacity": .35 }, g4);
-    var flt = el("filter", { id: "brilho", x: "-20%", y: "-80%", width: "140%", height: "260%" }, defs);
-    el("feGaussianBlur", { stdDeviation: 7 }, flt);
-
-    // céu, nuvens e solo
-    el("rect", { x: 0, y: 0, width: W, height: G.solo, fill: "url(#ceu)" }, cena);
-    var nuvens = el("g", { "class": "nuvens" }, cena);
-    [[W * .42, 30, 1], [W * .78, 48, .8]].forEach(function(n){
-      var g = el("g", { transform: "translate(" + n[0] + " " + n[1] + ") scale(" + n[2] + ")" }, nuvens);
-      el("ellipse", { cx: 0, cy: 0, rx: 34, ry: 11, fill: "#fff", opacity: .9 }, g);
-      el("ellipse", { cx: -12, cy: -8, rx: 16, ry: 11, fill: "#fff", opacity: .9 }, g);
-      el("ellipse", { cx: 12, cy: -6, rx: 13, ry: 9, fill: "#fff", opacity: .9 }, g);
+    [.4, .8, 1.2, 1.6].forEach(function(m){
+      el("line", { x1: G.x0 - 5, x2: G.x0, y1: gy(m), y2: gy(m), stroke: "#6F8796" }, svg);
+      el("text", { x: G.x0 - 9, y: gy(m) + 4, "text-anchor": "end", "class": "s2-eixo", style: "font-size:" + t(11) }, svg, "−" + n(m, 1));
     });
-    el("rect", { x: 0, y: G.solo, width: W, height: H - G.solo, fill: "url(#terra)" }, cena);
-    el("path", { d: "M0 " + (G.solo + 70) + " C " + W * .3 + " " + (G.solo + 55) + ", " + W * .6 + " " + (G.solo + 88) + ", " + W + " " + (G.solo + 66) + " L" + W + " " + (G.solo + 76) + " C " + W * .6 + " " + (G.solo + 98) + ", " + W * .3 + " " + (G.solo + 65) + ", 0 " + (G.solo + 80) + "Z", fill: "rgba(90,60,30,.10)" }, cena);
-    for (var p = 0; p < (compacto ? 35 : 70); p++) {
-      el("ellipse", { cx: rnd() * W, cy: G.solo + 14 + rnd() * (H - G.solo - 20), rx: 1.5 + rnd() * 3.5, ry: 1.2 + rnd() * 2.2, fill: rnd() > .5 ? "rgba(110,80,50,.35)" : "rgba(240,225,200,.45)" }, cena);
-    }
-    // grama
-    var grama = "";
-    for (var gx = 0; gx < W; gx += 7) grama += "M" + gx + " " + G.solo + " l2 -" + (4 + (gx * 7 % 5)) + " l2 " + (4 + (gx * 7 % 5)) + " ";
-    el("rect", { x: 0, y: G.solo - 2, width: W, height: 5, fill: "#7FA36B" }, cena);
-    el("path", { d: grama, fill: "none", stroke: "#6E9659", "stroke-width": 1.6 }, cena);
+    el("line", { x1: G.x0, x2: G.x0, y1: G.gy0, y2: G.gy1, stroke: "#6F8796" }, svg);
+    el("line", { x1: G.x0, x2: G.x1, y1: G.gy1, y2: G.gy1, stroke: "#6F8796" }, svg);
+    var ex = c ? 14 : G.x0 - 58;
+    el("text", { x: ex, y: (G.gy0 + G.gy1) / 2, "text-anchor": "middle", transform: "rotate(-90 " + ex + " " + (G.gy0 + G.gy1) / 2 + ")", "class": "s2-mini", style: "font-size:" + t(10.5) }, svg, "POTENCIAL (V Cu/CuSO₄)");
+    el("text", { x: G.x0, y: G.gy1 + 22 * Math.min(f, 1.2), "class": "s2-mini", style: "font-size:" + t(10.5) }, svg, "DISTÂNCIA DO PONTO DE DRENAGEM");
+    G.curva = el("path", { fill: "none", stroke: "#0B2233", "stroke-width": 2.4, "stroke-linejoin": "round" }, svg);
 
-    // leito de ânodos e cabos
-    var ax = compacto ? 46 : 58;
-    G.ax = ax;
-    el("ellipse", { cx: ax + 14, cy: G.y + 2, rx: 32, ry: 52, fill: "rgba(40,30,25,.22)" }, cena);
-    [0, 14, 28].forEach(function(d){ el("rect", { x: ax + d - 4, y: G.y - 40, width: 9, height: 84, rx: 3, fill: "#4D5A63" }, cena); });
-    // retificador
-    var rx = ax - 20, ry = 22;
-    el("rect", { x: rx + 30, y: ry + 60, width: 8, height: G.solo - ry - 58, fill: "#7C8B95" }, cena);
-    el("rect", { x: rx, y: ry, width: 70, height: 62, rx: 7, fill: "#E3E8EB", stroke: "#93A2AC", "stroke-width": 2 }, cena);
-    el("rect", { x: rx - 3, y: ry - 6, width: 76, height: 9, rx: 3, fill: "#B9C5CC" }, cena);
-    el("rect", { x: rx + 8, y: ry + 10, width: 54, height: 22, rx: 3, fill: "#1D2B22" }, cena);
-    G.amp = el("text", { x: rx + 35, y: ry + 26, "text-anchor": "middle", "class": "lcd-txt" }, cena, "6,0 A");
-    el("rect", { x: rx + 6, y: ry + 40, width: 46, height: 14, rx: 2, fill: "#F5B82E" }, cena);
-    el("text", { x: rx + 29, y: ry + 50, "text-anchor": "middle", textLength: 40, lengthAdjust: "spacingAndGlyphs", style: "font:700 7px Barlow,sans-serif;fill:#0B2233" }, cena, "RETIFICADOR");
-    G.led = el("circle", { cx: rx + 60, cy: ry + 47, r: 4.5, fill: "#3FB58A" }, cena);
-    // cabos: + para os ânodos, − para o duto
-    el("path", { d: "M" + (rx + 18) + " " + (ry + 62) + " C " + (rx + 18) + " " + (G.solo + 30) + ", " + (ax + 14) + " " + (G.solo + 30) + ", " + (ax + 14) + " " + (G.y - 40), fill: "none", stroke: "#C0392B", "stroke-width": 2.4 }, cena);
-    el("path", { d: "M" + (rx + 52) + " " + (ry + 62) + " C " + (rx + 60) + " " + (G.solo + 40) + ", " + (G.x0 + 10) + " " + (G.solo + 50) + ", " + (G.x0 + 14) + " " + (G.y - G.r), fill: "none", stroke: "#1B2730", "stroke-width": 2.4 }, cena);
-
-    // trilhas da corrente pelo solo (invisíveis; as partículas andam por elas)
-    var gT = el("g", { opacity: 0 }, cena);
-    for (var t = 0; t < 14; t++) {
-      var f = (t + .5) / 14, tx = G.x0 + 8 + f * (G.x1 - G.x0 - 16);
-      var fundo = Math.min(H - 12, G.y + 40 + f * 70);
-      trilhas.push({ f: f, path: el("path", { d: "M" + (ax + 14) + " " + (G.y + 30) + " Q " + ((ax + tx) / 2) + " " + fundo + " " + tx + " " + (G.y + G.r - 2) }, gT) });
-    }
-    trilhas.forEach(function(tr){ tr.len = tr.path.getTotalLength(); });
-    G.part = el("g", {}, cena);
-
-    // duto: brilho de proteção, tubo, ferrugem, sobreproteção, bolhas e lascas
-    var N = compacto ? 24 : 46, sw = (G.x1 - G.x0) / N;
-    var gBrilho = el("g", { filter: "url(#brilho)" }, cena);
-    el("rect", { x: G.x0, y: G.y - G.r, width: G.x1 - G.x0, height: G.r * 2, rx: G.r, fill: "url(#aco)" }, cena);
-    var gFer = el("g", {}, cena), gSob = el("g", {}, cena), gBol = el("g", {}, cena);
-    el("ellipse", { cx: G.x1, cy: G.y, rx: 5, ry: G.r, fill: "#5E7584", stroke: "#3C4E5A", "stroke-width": 1.5 }, cena);
-    for (var s = 0; s < N; s++) {
-      var x = G.x0 + s * sw, seg = { f: (s + .5) / N };
-      seg.brilho = el("rect", { x: x, y: G.y - G.r - 4, width: sw + .5, height: G.r * 2 + 8, fill: "#3FB58A", opacity: 0, "class": "sv" }, gBrilho);
-      seg.fer = el("rect", { x: x, y: G.y - G.r + 1, width: sw + .6, height: G.r * 2 - 2, fill: "url(#ferrugem)", opacity: 0, "class": "sv" }, gFer);
-      seg.sob = el("rect", { x: x, y: G.y - G.r + 1, width: sw + .6, height: G.r * 2 - 2, fill: "#A98BF5", opacity: 0, "class": "sv" }, gSob);
-      seg.bolhas = el("g", { "class": "bolhas", opacity: 0 }, gBol);
-      seg.lascas = el("g", { "class": "lascas", opacity: 0 }, gBol);
-      if (s % 2 === 0) {
-        for (var b = 0; b < 2; b++) el("circle", { cx: x + 3 + rnd() * (sw - 6), cy: G.y - G.r - 2, r: 1.6 + rnd() * 1.6, style: "animation-delay:" + (rnd() * 2).toFixed(2) + "s" }, seg.bolhas);
-        el("rect", { x: x + rnd() * sw, y: G.y + G.r - 3, width: 3, height: 2.4, rx: .8, style: "animation-delay:" + (rnd() * 3).toFixed(2) + "s" }, seg.lascas);
-      }
-      segs.push(seg);
-    }
-    el("rect", { x: G.x0, y: G.y - G.r, width: G.x1 - G.x0, height: G.r * 2, rx: G.r, fill: "url(#sombra)" }, cena);
-
-    // anotações à mão
-    el("text", { x: Math.max(8, ax - 28), y: H - 14, "class": "anot" }, cena, "leito de ânodos");
-    G.anotCorr = el("text", { x: G.x0 + (compacto ? 40 : 150), y: H - 14, "class": "anot" }, cena, "↖ corrente pelo solo");
-    el("text", { x: G.x0 + (G.x1 - G.x0) * .5, y: G.y - G.r - 12, "text-anchor": "middle", "class": "anot" }, cena, "duto de aço enterrado");
-    // régua
-    el("text", { x: G.x0 + 4, y: G.y + G.r + 17, "class": "regua", style: "font-size:" + (12 * k) + "px" }, cena, "0 km");
-    G.kmFim = el("text", { x: G.x1 - 4, y: G.y + G.r + 17, "text-anchor": "end", "class": "regua", style: "font-size:" + (12 * k) + "px" }, cena, est.ext + " km");
-
-    // medidor (sonda) arrastável
-    var sd = el("g", { "class": "sonda", tabindex: 0, role: "slider", "aria-label": "Medidor: arraste ao longo do duto para medir o potencial" }, cena);
-    G.sonda = sd;
-    var corpo = el("g", {}, null);
-    G.sondaFio = el("path", { d: "", fill: "none", stroke: "#1B2730", "stroke-width": 1.5, "stroke-dasharray": "3 3" }, sd);
-    el("rect", { x: -3, y: G.solo - 16, width: 6, height: 18, fill: "#5E6D77" }, sd);
-    el("rect", { x: -6, y: G.solo - 20, width: 12, height: 6, rx: 2, fill: "#F5B82E" }, sd);
-    var mw = 74 * k, mh = 46 * k, my = G.solo - 22 - mh - 8;
-    G.sondaCabo = el("path", { d: "", fill: "none", stroke: "#C0392B", "stroke-width": 1.6 }, sd);
-    sd.appendChild(corpo); G.corpo = corpo; G.mw = mw; G.my = my; G.mh = mh;
-    el("rect", { x: -mw / 2, y: my, width: mw, height: mh, rx: 9 * k, fill: "#F5B82E", stroke: "#C98F0B", "stroke-width": 1.5 }, corpo);
-    el("rect", { x: -mw / 2 + 7 * k, y: my + 7 * k, width: mw - 14 * k, height: 22 * k, rx: 3, fill: "#1D2B22" }, corpo);
-    G.sondaTxt = el("text", { x: 0, y: my + 23 * k, "text-anchor": "middle", "class": "lcd-txt", style: "font-size:" + (15 * k) + "px" }, corpo, "");
-    G.sondaKm = el("text", { x: 0, y: my + mh - 6 * k, "text-anchor": "middle", style: "font:600 " + (9.5 * k) + "px Barlow,sans-serif;fill:#0B2233" }, corpo, "");
-    G.dica = el("text", { x: 0, y: my - 8, "text-anchor": "middle", "class": "anot dica-arraste" }, corpo, "arraste o medidor ↔");
+    // ---- cursor de leitura ----
+    G.cur = el("g", { "class": "s2-cursor" }, svg);
+    el("line", { x1: 0, x2: 0, y1: G.solo + 4, y2: G.gy1, stroke: "#0B2233", "stroke-width": 1, "stroke-dasharray": "2 3" }, G.cur);
+    G.curDuto = el("circle", { cx: 0, cy: G.py, r: 4.5, fill: "#fff", stroke: "#0B2233", "stroke-width": 1.6 }, G.cur);
+    G.curPt = el("circle", { cx: 0, cy: 0, r: 5, fill: "#F5B82E", stroke: "#0B2233", "stroke-width": 1.6 }, G.cur);
+    G.curBox = el("g", {}, G.cur);
+    var bw = c ? 170 : 150, bh = c ? 54 : 40;
+    G.bw = bw;
+    el("rect", { x: -bw / 2, y: 6, width: bw, height: bh, rx: 6, fill: "#0B2233" }, G.curBox);
+    G.curV = el("text", { x: 0, y: 6 + bh * .47, "text-anchor": "middle", "class": "s2-num", style: "font-size:" + t(15) + ";fill:#fff" }, G.curBox, "");
+    G.curK = el("text", { x: 0, y: 6 + bh * .85, "text-anchor": "middle", "class": "s2-mini", style: "font-size:" + t(10) + ";fill:#A9BAC5" }, G.curBox, "");
 
     atualiza();
   }
 
   /* ---------- Atualização ---------- */
   function atualiza(){
-    var N = 120, prot = 0;
-    for (var i = 0; i <= N; i++) if (estado(E(est.ext * i / N)) === "prot") prot++;
-    var cob = Math.round(prot / (N + 1) * 100);
-
-    segs.forEach(function(s){
-      var m = E(est.ext * s.f), st = estado(m);
-      s.fer.setAttribute("opacity", st === "corr" ? Math.min(1, Math.max(.35, (SIM.limProtecao - m) / .25)).toFixed(2) : 0);
-      s.brilho.setAttribute("opacity", st === "prot" ? .55 : 0);
-      s.sob.setAttribute("opacity", st === "sobre" ? .28 : 0);
-      s.bolhas.setAttribute("opacity", st === "sobre" ? 1 : 0);
-      s.lascas.setAttribute("opacity", st === "corr" ? 1 : 0);
-    });
-    G.amp.textContent = fmtN(est.I, 1) + " A";
-    G.led.setAttribute("fill", est.I > 0 ? "#3FB58A" : "#E8684A");
-    G.anotCorr.style.display = est.I > 0 ? "" : "none";
-    G.kmFim.textContent = est.ext + " km";
-    posicionaSonda();
-
-    $("sim-i-val").textContent = fmtN(est.I, 1) + " A";
-    slider.style.setProperty("--p", (est.I / 20 * 100) + "%");
-    slider.setAttribute("aria-valuetext", fmtN(est.I, 1) + " ampères, " + cob + "% do duto protegido");
-    $("sim-cob").textContent = cob + "%";
-    $("sim-cob-barra").style.width = cob + "%";
-
-    var mi = E(0), mf = E(est.ext), temCorr = mf < SIM.limProtecao, temSobre = mi > SIM.limSobre, caso, cls;
-    if (est.I === 0) { caso = "desligado"; cls = "perigo"; }
-    else if (temCorr && temSobre) { caso = "ambos"; cls = "perigo"; }
-    else if (temCorr) { caso = "falta"; cls = "alerta"; }
-    else if (temSobre) { caso = "sobra"; cls = "alerta"; }
-    else { caso = "ok"; cls = "ok"; }
-    $("sim-msg").className = "kato-dica " + cls;
-    $("sim-msg-t").textContent = SIM.falas[caso][0];
-    $("sim-msg-p").textContent = SIM.falas[caso][1];
-    var selo = $("selo");
-    if (caso === "ok" && selo.hidden) { selo.hidden = false; selo.classList.remove("bate"); void selo.offsetWidth; selo.classList.add("bate"); }
-    if (caso !== "ok") selo.hidden = true;
-
-    $("sim-ini").textContent = fmtV(mi);
-    $("sim-fim").textContent = fmtV(mf);
-    atualizaGrafico();
-
-    var txt = "Olá! Usei o simulador do site (duto de " + est.ext + " km, revestimento " + SIM.revestimento[est.rev].nome + ") e quero dimensionar a proteção catódica do meu ativo.";
-    $("sim-cta").href = "https://wa.me/" + SIM.whatsapp + "?text=" + encodeURIComponent(txt);
-  }
-
-  function posicionaSonda(){
-    var x = G.x0 + 10 + est.sonda * (G.x1 - G.x0 - 20), km = est.ext * (x - G.x0) / (G.x1 - G.x0), m = E(km);
-    G.sonda.setAttribute("transform", "translate(" + x.toFixed(1) + " 0)");
-    // o corpo do medidor fica sempre dentro da cena; o cabo faz a curva até a haste
-    var margem = G.mw / 2 + 8, dx = Math.min(G.W - margem, Math.max(margem, x)) - x;
-    if (!G.dica || G.dica.style.display !== "none") margem = Math.max(margem, 95), dx = Math.min(G.W - margem, Math.max(margem, x)) - x;
-    G.corpo.setAttribute("transform", "translate(" + dx.toFixed(1) + " 0)");
-    G.sondaCabo.setAttribute("d", "M" + dx.toFixed(1) + " " + (G.my + G.mh) + " C " + dx.toFixed(1) + " " + (G.solo - 6) + ", 0 " + (G.my + G.mh) + ", 0 " + (G.solo - 20));
-    G.sondaFio.setAttribute("d", "M0 " + G.solo + " L0 " + (G.y - G.r));
-    G.sondaTxt.textContent = fmtV(m);
-    G.sondaTxt.style.fill = { corr: "#FF9A7E", sobre: "#C9B5FF", prot: "#9BE38A" }[estado(m)];
-    G.sondaKm.textContent = "a " + fmtN(km, km < 10 ? 1 : 0) + " km";
-    G.sonda.setAttribute("aria-valuetext", fmtV(m) + " a " + fmtN(km, 1) + " km do retificador");
-  }
-
-  /* Arrastar o medidor */
-  function xDaCena(clientX){
-    var r = cena.getBoundingClientRect();
-    return (clientX - r.left) / r.width * G.W;
-  }
-  var arrastando = false;
-  function moveSonda(clientX){
-    var x = xDaCena(clientX);
-    est.sonda = Math.min(1, Math.max(0, (x - G.x0 - 10) / (G.x1 - G.x0 - 20)));
-    G.dica.style.display = "none";
-    posicionaSonda();
-  }
-  cena.addEventListener("pointerdown", function(e){
-    if (xDaCena(e.clientX) < G.x0 - 20) return;
-    arrastando = true; cena.setPointerCapture(e.pointerId); moveSonda(e.clientX);
-  });
-  cena.addEventListener("pointermove", function(e){ if (arrastando) moveSonda(e.clientX); });
-  cena.addEventListener("pointerup", function(){ arrastando = false; });
-  cena.addEventListener("pointercancel", function(){ arrastando = false; });
-  cena.addEventListener("keydown", function(e){
-    if (e.target !== G.sonda) return;
-    if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
-      e.preventDefault();
-      est.sonda = Math.min(1, Math.max(0, est.sonda + (e.key === "ArrowRight" ? .05 : -.05)));
-      G.dica.style.display = "none"; posicionaSonda();
+    // cor do duto acompanhando o potencial
+    G.grad.innerHTML = "";
+    var prot = 0, A = 80;
+    for (var i = 0; i <= A; i++) {
+      var m = E(est.ext * i / A), st = estado(m);
+      if (st === "prot") prot++;
+      el("stop", { offset: (i / A).toFixed(4), "stop-color": COR[st] }, G.grad);
     }
-  });
+    var cob = Math.round(prot / (A + 1) * 100);
 
-  /* Partículas de corrente andando pelo solo */
-  function animaParticulas(ts){
-    var alvo = est.I > 0 ? Math.round(6 + est.I * 2.2) : 0;
-    while (particulas.length < alvo) {
-      // escolhe a trilha: mais corrente chega perto do retificador
-      var r = SIM.revestimento[est.rev], pesos = trilhas.map(function(tr){ return Math.exp(-est.ext * tr.f / r.L); });
-      var soma = pesos.reduce(function(a, b){ return a + b; }, 0), sorteio = Math.random() * soma, idx = 0;
-      while (sorteio > pesos[idx] && idx < pesos.length - 1) { sorteio -= pesos[idx]; idx++; }
-      particulas.push({ t: Math.random() * .3, tr: trilhas[idx], el: el("circle", { r: 2.6, fill: "#F5B82E", "class": "part" }, G.part) });
-    }
-    while (particulas.length > alvo) particulas.pop().el.remove();
-    var vel = .0035 + est.I * .00025;
-    particulas.forEach(function(p){
-      p.t += vel;
-      if (p.t >= 1) p.t = 0;
-      var pt = p.tr.path.getPointAtLength(p.t * p.tr.len);
-      p.el.setAttribute("cx", pt.x.toFixed(1)); p.el.setAttribute("cy", pt.y.toFixed(1));
-      p.el.setAttribute("opacity", (Math.min(1, p.t * 6, (1 - p.t) * 6)).toFixed(2));
-    });
-    if (!reduz) requestAnimationFrame(animaParticulas);
-  }
-
-  /* ---------- Gráfico técnico (recolhido) ---------- */
-  var graf = $("sim-graf");
-  var X0 = 52, X1 = 466, Y0 = 14, Y1 = 214, MMIN = 0.3, MMAX = 1.7;
-  function py(m){ return Y0 + (Math.min(Math.max(m, MMIN), MMAX) - MMIN) / (MMAX - MMIN) * (Y1 - Y0); }
-  function px(x){ return X0 + x / est.ext * (X1 - X0); }
-  function montaGrafico(){
-    graf.innerHTML = "";
-    el("rect", { x: X0, y: Y0, width: X1 - X0, height: py(SIM.limProtecao) - Y0, fill: "rgba(232,104,74,.13)" }, graf);
-    el("rect", { x: X0, y: py(SIM.limProtecao), width: X1 - X0, height: py(SIM.limSobre) - py(SIM.limProtecao), fill: "rgba(63,181,138,.15)" }, graf);
-    el("rect", { x: X0, y: py(SIM.limSobre), width: X1 - X0, height: Y1 - py(SIM.limSobre), fill: "rgba(169,139,245,.13)" }, graf);
-    el("text", { x: X0 + 8, y: Y0 + 16, style: "font-size:12px;fill:#E8684A;font-weight:600" }, graf, "Corrosão ativa");
-    el("text", { x: X1 - 8, y: py(SIM.limSobre) - 8, "text-anchor": "end", style: "font-size:12px;fill:#3FB58A;font-weight:600" }, graf, "Faixa protegida");
-    el("text", { x: X1 - 8, y: Y1 - 8, "text-anchor": "end", style: "font-size:12px;fill:#A98BF5;font-weight:600" }, graf, "Sobreproteção");
-    [0.4, 0.6, 0.85, 1.0, 1.2, 1.4, 1.6].forEach(function(m){
-      var forte = (m === SIM.limProtecao || m === SIM.limSobre);
-      el("line", { x1: X0, x2: X1, y1: py(m), y2: py(m), stroke: forte ? "rgba(255,255,255,.35)" : "rgba(255,255,255,.07)", "stroke-dasharray": forte ? "4 4" : "" }, graf);
-      el("text", { x: X0 - 6, y: py(m) + 4, "text-anchor": "end", style: "font-size:11px" }, graf, "−" + m.toFixed(2).replace(".", ","));
-    });
-    for (var i = 0; i <= 4; i++) {
-      var km = est.ext * i / 4;
-      el("text", { x: px(km), y: Y1 + 18, "text-anchor": i === 0 ? "start" : (i === 4 ? "end" : "middle"), style: "font-size:11px" }, graf, (km % 1 ? km.toFixed(1).replace(".", ",") : km) + " km");
-    }
-    el("text", { x: X0, y: 246, style: "font-size:11px" }, graf, "Distância do retificador");
-    G.curva = el("path", { fill: "none", stroke: "#F5B82E", "stroke-width": 3, "stroke-linecap": "round" }, graf);
-  }
-  function atualizaGrafico(){
-    if (!G.curva) return;
+    // curva do gráfico
     var d = "";
-    for (var i = 0; i <= 120; i++) { var x = est.ext * i / 120; d += (i ? "L" : "M") + px(x).toFixed(1) + " " + py(E(x)).toFixed(1); }
+    for (var j = 0; j <= 160; j++) { var x = est.ext * j / 160; d += (j ? "L" : "M") + (G.x0 + j / 160 * (G.x1 - G.x0)).toFixed(1) + " " + G.gy(E(x)).toFixed(1); }
     G.curva.setAttribute("d", d);
+
+    // régua
+    G.regua.innerHTML = "";
+    for (var k = 0; k <= 4; k++) {
+      var xx = G.x0 + k / 4 * (G.x1 - G.x0);
+      el("line", { x1: xx, x2: xx, y1: G.gy0 - 26, y2: G.gy0 - 18, stroke: "#6F8796" }, G.regua);
+      el("text", { x: xx, y: G.gy0 - 30, "text-anchor": k === 0 ? "start" : (k === 4 ? "end" : "middle"), "class": "s2-eixo", style: "font-size:" + (11 * G.f).toFixed(1) + "px" }, G.regua, km(est.ext * k / 4));
+    }
+
+    // linhas de corrente: intensidade cai com a distância
+    var r = SIM.revestimento[est.rev];
+    linhas.forEach(function(l){
+      var o = est.I > 0 ? Math.min(.95, .15 + est.I * r.R0 * Math.exp(-est.ext * l.fr / r.L) * 1.6) : 0;
+      l.el.setAttribute("opacity", o.toFixed(2));
+    });
+    svg.style.setProperty("--fluxo", (2.4 - est.I / 20 * 1.8).toFixed(2) + "s");
+    svg.classList.toggle("parado", est.I === 0 || reduz);
+
+    G.trI.textContent = n(est.I, 1) + " A";
+    G.led.setAttribute("fill", est.I > 0 ? COR.prot : COR.corr);
+    posCursor();
+
+    // indicadores
+    var mi = E(0), mf = E(est.ext);
+    $("k-i").textContent = n(est.I, 1) + " A";
+    $("sim-cob").textContent = cob + "%";
+    $("k-fim").textContent = fmtV(mf);
+    $("k-fim").style.color = COR[estado(mf)];
+    $("sim-i-val").textContent = n(est.I, 1) + " A";
+    slider.style.setProperty("--p", (est.I / 20 * 100) + "%");
+    slider.setAttribute("aria-valuetext", n(est.I, 1) + " ampères, " + cob + "% do duto protegido");
+    $("rev-nota").textContent = r.nota;
+
+    // diagnóstico com números
+    var xc = cruza(SIM.limProtecao), xs = cruza(SIM.limSobre), corrFim = mf < SIM.limProtecao, sobIni = mi > SIM.limSobre;
+    var tit, txt, cls;
+    if (est.I === 0) { cls = "perigo"; tit = "Sistema desligado."; txt = "Todo o duto está abaixo do critério de proteção e sujeito à corrosão."; }
+    else if (corrFim && sobIni) {
+      cls = "perigo"; tit = "Um único ponto de drenagem não atende.";
+      txt = "Os primeiros " + km(xs) + " ficam sobreprotegidos e os últimos " + km(est.ext - (xc != null ? xc : 0)) + " ficam abaixo de −0,85 V. A solução de projeto é adicionar pontos de injeção ou recuperar o revestimento.";
+    }
+    else if (corrFim) { cls = "alerta"; tit = "Proteção incompleta."; txt = (xc != null ? "Os últimos " + km(est.ext - xc) + " do duto ficam" : "O duto inteiro fica") + " abaixo de −0,85 V. Aumente a corrente do retificador."; }
+    else if (sobIni) { cls = "alerta"; tit = "Sobreproteção."; txt = "Os primeiros " + km(xs) + " passam de −1,20 V, com risco de descolamento do revestimento. Reduza a corrente."; }
+    else { cls = "ok"; tit = "Duto 100% protegido."; txt = "O potencial fica entre −0,85 V e −1,20 V em toda a extensão, de " + fmtV(mi) + " a " + fmtV(mf) + "."; }
+    $("sim-msg").className = "sim2-status " + cls;
+    $("sim-msg-t").textContent = tit;
+    $("sim-msg-p").textContent = txt;
+
+    var msg = "Olá! Usei o simulador do site (duto de " + est.ext + " km, revestimento " + r.nome + ") e quero dimensionar a proteção catódica do meu ativo.";
+    $("sim-cta").href = "https://wa.me/" + SIM.whatsapp + "?text=" + encodeURIComponent(msg);
   }
 
-  /* ---------- Controles ---------- */
+  function posCursor(){
+    var x = G.x0 + est.cursor * (G.x1 - G.x0), kmx = est.ext * est.cursor, m = E(kmx);
+    G.cur.setAttribute("transform", "translate(" + x.toFixed(1) + " 0)");
+    G.curPt.setAttribute("cy", G.gy(m).toFixed(1));
+    G.curPt.setAttribute("fill", COR[estado(m)]);
+    var lim = G.bw / 2 + 4, dx = Math.min(G.W - lim, Math.max(lim, x)) - x;
+    G.curBox.setAttribute("transform", "translate(" + dx.toFixed(1) + " 0)");
+    G.curV.textContent = fmtV(m);
+    G.curK.textContent = "a " + km(kmx) + (G.W < 700 ? "" : " do retificador");
+  }
+
+  /* Cursor: mouse, dedo e teclado */
+  function moveCursor(clientX){
+    var r = svg.getBoundingClientRect(), x = (clientX - r.left) / r.width * G.W;
+    est.cursor = Math.min(1, Math.max(0, (x - G.x0) / (G.x1 - G.x0)));
+    posCursor();
+  }
+  var tocando = false;
+  svg.addEventListener("pointermove", function(e){ if (e.pointerType === "mouse" || tocando) moveCursor(e.clientX); });
+  svg.addEventListener("pointerdown", function(e){ tocando = true; moveCursor(e.clientX); });
+  window.addEventListener("pointerup", function(){ tocando = false; });
+  svg.addEventListener("keydown", function(e){
+    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+    e.preventDefault();
+    est.cursor = Math.min(1, Math.max(0, est.cursor + (e.key === "ArrowRight" ? .04 : -.04)));
+    posCursor();
+  });
+
+  /* Controles */
   slider.addEventListener("input", function(){ est.I = parseFloat(slider.value); atualiza(); });
   function grupo(id, chave, numero){
     var botoes = $(id).querySelectorAll("button");
     botoes.forEach(function(b){ b.addEventListener("click", function(){
       botoes.forEach(function(x){ x.setAttribute("aria-pressed", String(x === b)); });
       est[chave] = numero ? parseFloat(b.dataset.v) : b.dataset.v;
-      if (chave === "ext") { var c = G.curva; montaGrafico(); }
       atualiza();
     });});
   }
   grupo("sim-rev", "rev"); grupo("sim-ext", "ext", true);
 
-  var compactoAtual = null;
   function talvezRemonta(){
-    var c = wrap.clientWidth < 620;
-    if (c !== compactoAtual) { compactoAtual = c; montaCena(); }
+    var c = svg.parentNode.clientWidth < 640;
+    if (c !== compactoAtual) { compactoAtual = c; monta(); }
   }
   window.addEventListener("resize", talvezRemonta);
-  montaGrafico();
   talvezRemonta();
-  requestAnimationFrame(animaParticulas);
 })();
 
 /* =====================================================================
