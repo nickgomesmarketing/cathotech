@@ -280,20 +280,20 @@ var WENNER = {
   whatsapp: "5522998103245",
   // Faixas de agressividade por resistividade (Ω·m). Referência usual de mercado.
   classes: [
-    { max: 10,       nome: "Muito corrosivo",         cor: "#E8684A", frase: "Solo bem agressivo: o aço enterrado aqui corrói rápido se não tiver proteção." },
-    { max: 20,       nome: "Corrosivo",               cor: "#EF8F43", frase: "Solo agressivo. A proteção catódica precisa ser planejada com cuidado." },
-    { max: 50,       nome: "Moderadamente corrosivo", cor: "#F5B82E", frase: "Agressividade moderada. Vale avaliar a proteção catódica para o ativo." },
-    { max: 100,      nome: "Levemente corrosivo",     cor: "#9CC46B", frase: "Solo pouco agressivo, mas o revestimento e a proteção ainda merecem atenção." },
-    { max: Infinity, nome: "Pouco corrosivo",         cor: "#3FB58A", frase: "Solo de baixa agressividade. O engenheiro ainda considera outros fatores do local." }
+    { max: 10,       nome: "Muito corrosivo",         curto: "Muito corrosivo", cor: "#D9613F", nivel: "perigo", frase: "Solo bem agressivo: o aço enterrado tende a corroer rápido sem proteção catódica." },
+    { max: 20,       nome: "Corrosivo",               curto: "Corrosivo",       cor: "#E8873E", nivel: "perigo", frase: "Solo agressivo. A proteção catódica precisa ser planejada com cuidado." },
+    { max: 50,       nome: "Moderadamente corrosivo", curto: "Moderado",        cor: "#E3A21A", nivel: "alerta", frase: "Agressividade moderada. Vale avaliar a proteção catódica para o ativo." },
+    { max: 100,      nome: "Levemente corrosivo",     curto: "Leve",            cor: "#8DB35E", nivel: "ok",     frase: "Solo pouco agressivo, mas o revestimento e a proteção ainda merecem atenção." },
+    { max: Infinity, nome: "Pouco corrosivo",         curto: "Pouco corrosivo", cor: "#2FA57A", nivel: "ok",     frase: "Solo de baixa agressividade. O engenheiro ainda considera outros fatores do local." }
   ]
 };
 
 (function(){
   var $ = function(id){ return document.getElementById(id); };
   var NS = "http://www.w3.org/2000/svg", CHAVE = "testetech-wenner";
-  var lista = $("leituras");
-  if (!lista) return;
-  var un = "m", ativa = 0, linhas = null;
+  var lista = $("leituras"), svg = $("w2");
+  if (!lista || !svg) return;
+  var un = "m", ativa = 0, linhas = null, G = {}, compactoAtual = null;
   try { linhas = JSON.parse(localStorage.getItem(CHAVE)); } catch (e) {}
   if (!Array.isArray(linhas) || !linhas.length) linhas = [{ a: "", R: "" }];
 
@@ -305,62 +305,153 @@ var WENNER = {
   function classe(r){ for (var i = 0; i < WENNER.classes.length; i++) if (r < WENNER.classes[i].max) return WENNER.classes[i]; }
   function salva(){ try { localStorage.setItem(CHAVE, JSON.stringify(linhas)); } catch (e) {} }
   function el(tag, attrs, pai, txt){
-    var n = document.createElementNS(NS, tag);
-    for (var k in attrs) n.setAttribute(k, attrs[k]);
-    if (txt != null) n.textContent = txt;
-    if (pai) pai.appendChild(n);
-    return n;
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (txt != null) e.textContent = txt;
+    if (pai) pai.appendChild(e);
+    return e;
   }
 
-  /* Ilustração: hastes que se afastam conforme a distância digitada */
-  var wsvg = $("wenner2"), SOLO = 72, CX = 260;
-  var semente = 3;
-  function rnd(){ semente = (semente * 9301 + 49297) % 233280; return semente / 233280; }
-  function desenhaWenner(){
+  $("w-legenda-faixas").outerHTML = WENNER.classes.map(function(c){
+    return '<span><i style="background:' + c.cor + '"></i>' + c.curto + "</span>";
+  }).join("");
+
+  /* ---------- Desenho: corte do arranjo + perfil ---------- */
+  function monta(){
+    var c = svg.parentNode.clientWidth < 640;
+    var W = c ? 480 : 1000, H = c ? 560 : 500, f = c ? 1.4 : 1;
+    G = { c: c, W: W, H: H, f: f, solo: c ? 92 : 86, cx: W / 2, corte: c ? 262 : 240,
+          gx0: c ? 64 : 120, gx1: W - (c ? 18 : 150), gy0: c ? 304 : 282, gy1: H - (c ? 62 : 52) };
+    svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+    desenha();
+  }
+  function t(px){ return (px * G.f).toFixed(1) + "px"; }
+
+  function desenha(){
+    svg.innerHTML = "";
+    var W = G.W, c = G.c;
+    var defs = el("defs", {}, svg);
+    var hach = el("pattern", { id: "hachura-w", width: 9, height: 9, patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)" }, defs);
+    el("line", { x1: 0, y1: 0, x2: 0, y2: 9, stroke: "#2E4A5C", "stroke-width": .7, opacity: .16 }, hach);
+    var seta = el("marker", { id: "seta-w", viewBox: "0 0 10 10", refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: "auto-start-reverse" }, defs);
+    el("path", { d: "M0 1 L9 5 L0 9", fill: "none", stroke: "#4F6474", "stroke-width": 1.4 }, seta);
+
     var l = linhas[ativa] || {}, a = num(l.a), R = num(l.R);
-    var s = a ? Math.min(140, Math.max(40, 28 + 34 * Math.log2(a + 1))) : 78;
-    wsvg.innerHTML = ""; semente = 3;
-    var d = el("defs", {}, wsvg), g = el("linearGradient", { id: "terra-w", x1: 0, y1: 0, x2: 0, y2: 1 }, d);
-    el("stop", { offset: 0, "stop-color": "#E2CFAE" }, g); el("stop", { offset: 1, "stop-color": "#B8916A" }, g);
-    el("rect", { x: 0, y: 0, width: 520, height: SOLO, fill: "#F3F7F9" }, wsvg);
-    el("rect", { x: 0, y: SOLO, width: 520, height: 230 - SOLO, fill: "url(#terra-w)" }, wsvg);
-    for (var p = 0; p < 40; p++) el("ellipse", { cx: rnd() * 520, cy: SOLO + 10 + rnd() * 150, rx: 1.4 + rnd() * 3, ry: 1 + rnd() * 2, fill: rnd() > .5 ? "rgba(110,80,50,.3)" : "rgba(255,245,225,.5)" }, wsvg);
-    el("rect", { x: 0, y: SOLO - 2, width: 520, height: 4, fill: "#7FA36B" }, wsvg);
 
-    // alcance da medição
-    var alc = 1.5 * s + 12, prof = Math.min(130, s * .95);
-    el("path", { d: "M" + (CX - alc) + " " + SOLO + " A " + alc + " " + prof + " 0 0 0 " + (CX + alc) + " " + SOLO + "Z", fill: "rgba(245,184,46,.18)", stroke: "#D99A0F", "stroke-width": 1.5, "stroke-dasharray": "5 5" }, wsvg);
-    el("text", { x: CX, y: Math.min(222, SOLO + prof + 22), "text-anchor": "middle", "class": "anot" }, wsvg, a ? "a medição alcança uns " + fmt(a, 1) + " m de profundidade" : "aqui aparece até onde a medição alcança");
+    // ---- corte do terreno ----
+    el("rect", { x: 0, y: G.solo, width: W, height: G.corte - G.solo, fill: "#F1ECE3" }, svg);
+    el("rect", { x: 0, y: G.solo, width: W, height: G.corte - G.solo, fill: "url(#hachura-w)" }, svg);
+    el("line", { x1: 0, x2: W, y1: G.solo, y2: G.solo, stroke: "#2E4A5C", "stroke-width": 1.6 }, svg);
+    var sim = "";
+    for (var hx = 6; hx < W; hx += 26) sim += "M" + hx + " " + (G.solo + 1) + " l-7 9 M" + (hx + 6) + " " + (G.solo + 1) + " l-7 9 M" + (hx + 12) + " " + (G.solo + 1) + " l-7 9 ";
+    el("path", { d: sim, stroke: "#2E4A5C", "stroke-width": .9, opacity: .55 }, svg);
+    if (!c) el("text", { x: W - 8, y: G.solo - 8, "text-anchor": "end", "class": "s2-mini", style: "font-size:" + t(11) }, svg, "NÍVEL DO TERRENO");
 
-    // hastes e fios
-    var xs = [CX - 1.5 * s, CX - .5 * s, CX + .5 * s, CX + 1.5 * s], nomes = ["C1", "P1", "P2", "C2"];
-    var saidas = [CX - 27, CX - 9, CX + 9, CX + 27];
+    // espaçamento visual (escala logarítmica para caber de 0,5 m a 64 m)
+    var sMax = c ? 132 : 190, sMin = c ? 46 : 70;
+    var s = a ? Math.min(sMax, Math.max(sMin, sMin + (sMax - sMin) * Math.log2(a + 1) / 6)) : (sMin + sMax) / 2;
+    var xs = [G.cx - 1.5 * s, G.cx - .5 * s, G.cx + .5 * s, G.cx + 1.5 * s];
+
+    // volume investigado
+    var alc = 1.5 * s + 10, prof = Math.min(G.corte - G.solo - 40, s * .78);
+    el("path", { d: "M" + (G.cx - alc) + " " + G.solo + " A " + alc + " " + prof + " 0 0 0 " + (G.cx + alc) + " " + G.solo + "Z", fill: "rgba(245,184,46,.13)", stroke: "#D99A0F", "stroke-width": 1.2, "stroke-dasharray": "5 4" }, svg);
+    // cota vertical da profundidade, na lateral, com linha de chamada saindo do fundo do volume
+    var xp = Math.min(W - (c ? 40 : 70), G.cx + alc + (c ? 16 : 34)), yf = G.solo + prof;
+    el("line", { x1: G.cx, x2: xp + 6, y1: yf, y2: yf, stroke: "#4F6474", "stroke-width": .8, "stroke-dasharray": "2 3" }, svg);
+    el("line", { x1: xp, x2: xp, y1: G.solo + 2, y2: yf - 1, stroke: "#4F6474", "stroke-width": 1, "marker-start": "url(#seta-w)", "marker-end": "url(#seta-w)" }, svg);
+    el("text", { x: xp + 7, y: G.solo + prof / 2 + 4, "class": "s2-mini s2-halo-w", style: "font-size:" + t(10.5) }, svg, a ? "≈ " + fmt(a, 1) + " m" : "≈ a");
+    if (!c) el("text", { x: xp + 7, y: G.solo + prof / 2 + 18, "class": "s2-eixo s2-halo-w", style: "font-size:" + t(10) }, svg, "profundidade investigada");
+
+    // terrômetro (1)
+    var tw = c ? 96 : 112, th = 46, tx = G.cx - tw / 2, ty = G.solo - th - 26;
+    el("rect", { x: tx, y: ty, width: tw, height: th, rx: 4, fill: "#fff", stroke: "#0B2233", "stroke-width": 1.6 }, svg);
+    el("text", { x: G.cx, y: ty + 27, "text-anchor": "middle", "class": "s2-num", style: "font-size:" + t(15) }, svg, R ? fmt(R, 2) + " Ω" : "— Ω");
+    el("text", { x: G.cx, y: ty + th - 6, "text-anchor": "middle", "class": "s2-mini", style: "font-size:" + t(8.5) }, svg, "TERRÔMETRO");
+    // cabos e eletrodos (2: corrente, 3: potencial)
+    var saidas = [tx + 10, tx + tw * .36, tx + tw * .64, tx + tw - 10], nomes = ["C1", "P1", "P2", "C2"];
     xs.forEach(function(x, i){
-      el("path", { d: "M" + saidas[i] + " 48 C " + saidas[i] + " 62, " + x + " 52, " + x + " " + (SOLO - 8), fill: "none", stroke: i === 0 || i === 3 ? "#C0392B" : "#1B2730", "stroke-width": 1.6 }, wsvg);
-      el("rect", { x: x - 3.5, y: SOLO - 10, width: 7, height: 48, rx: 2, fill: "#2E4A5C" }, wsvg);
-      el("text", { x: x, y: SOLO + 54, "text-anchor": "middle", style: "font:600 11px Barlow,sans-serif;fill:#5b4632" }, wsvg, nomes[i]);
+      var corrente = i === 0 || i === 3;
+      el("path", { d: "M" + saidas[i] + " " + (ty + th) + " V " + (G.solo - 12 - (corrente ? 0 : 6)) + " H " + x + " V " + (G.solo - 10), fill: "none", stroke: corrente ? "#C0392B" : "#0B2233", "stroke-width": 1.4 }, svg);
+      el("rect", { x: x - 3, y: G.solo - 10, width: 6, height: 52, rx: 1.5, fill: "#2E4A5C" }, svg);
+      el("text", { x: x + (i < 2 ? -9 : 9), y: G.solo + 28, "text-anchor": i < 2 ? "end" : "start", "class": "s2-mini", style: "font-size:" + t(10.5) + ";fill:#0B2233" }, svg, nomes[i]);
     });
-    // medida "a"
-    var yA = SOLO - 18;
+    // cotas de espaçamento (estilo desenho técnico)
+    var yc = G.solo + 60;
+    xs.forEach(function(x){ el("line", { x1: x, x2: x, y1: G.solo + 44, y2: yc + 6, stroke: "#4F6474", "stroke-width": .8 }, svg); });
     for (var j = 0; j < 3; j++) {
-      el("line", { x1: xs[j] + 5, x2: xs[j + 1] - 5, y1: yA, y2: yA, stroke: "#6F8796", "stroke-width": 1 }, wsvg);
-      el("text", { x: (xs[j] + xs[j + 1]) / 2, y: yA - 5, "text-anchor": "middle", "class": "anot", style: "font-size:17px" }, wsvg, a ? fmt(a, 1) + " m" : "a");
+      el("line", { x1: xs[j] + 1, x2: xs[j + 1] - 1, y1: yc, y2: yc, stroke: "#4F6474", "stroke-width": 1, "marker-start": "url(#seta-w)", "marker-end": "url(#seta-w)" }, svg);
+      el("text", { x: (xs[j] + xs[j + 1]) / 2, y: yc - 5, "text-anchor": "middle", "class": "s2-eixo s2-halo-w", style: "font-size:" + t(11) }, svg, a ? (c ? fmt(a, 1) + " m" : "a = " + fmt(a, 1) + " m") : "a");
     }
-    // terrômetro
-    el("rect", { x: CX - 44, y: 4, width: 88, height: 46, rx: 9, fill: "#F5B82E", stroke: "#C98F0B", "stroke-width": 1.5 }, wsvg);
-    el("rect", { x: CX - 36, y: 11, width: 72, height: 22, rx: 3, fill: "#1D2B22" }, wsvg);
-    el("text", { x: CX, y: 27, "text-anchor": "middle", "class": "lcd-txt", style: "font-size:15px" }, wsvg, R ? fmt(R, 2) + " Ω" : "--- Ω");
-    el("text", { x: CX, y: 45, "text-anchor": "middle", style: "font:700 7.5px Barlow,sans-serif;fill:#0B2233;letter-spacing:.06em" }, wsvg, "TERRÔMETRO");
+    // chamadas numeradas
+    function chamada(num, x, y, lx, ly){
+      var k = Math.min(G.f, 1.25);
+      el("line", { x1: x, y1: y, x2: lx, y2: ly, stroke: "#0B2233", "stroke-width": .9 }, svg);
+      el("circle", { cx: lx, cy: ly, r: 9 * k, fill: "#0B2233" }, svg);
+      el("text", { x: lx, y: ly + 3.8 * k, "text-anchor": "middle", "class": "s2-chamada", style: "font-size:" + t(10.5) }, svg, num);
+    }
+    chamada("1", tx + tw, ty + 6, tx + tw + 22, ty - 8);
+    chamada("2", xs[0] + 3, G.solo + 40, xs[0] + 20, G.solo + 92);
+    chamada("3", xs[1] + 3, G.solo + 40, xs[1] + 20, G.solo + 92);
+
+    desenhaPerfil();
   }
 
+  /* Perfil: resistividade × espaçamento, sobre as faixas de agressividade (escala log) */
+  function desenhaPerfil(){
+    var x0 = G.gx0, x1 = G.gx1, y0 = G.gy0, y1 = G.gy1, c = G.c;
+    var RMIN = 1, RMAX = 1000;
+    var gy = function(r){ var v = Math.min(Math.max(r, RMIN), RMAX); return y1 - (Math.log10(v) - Math.log10(RMIN)) / (Math.log10(RMAX) - Math.log10(RMIN)) * (y1 - y0); };
+    var lim = [RMIN, 10, 20, 50, 100, RMAX];
+    WENNER.classes.forEach(function(cl, i){
+      el("rect", { x: x0, y: gy(lim[i + 1]), width: x1 - x0, height: gy(lim[i]) - gy(lim[i + 1]), fill: cl.cor, opacity: .11 }, svg);
+      if (!c) el("text", { x: x1 + 10, y: (gy(lim[i]) + gy(lim[i + 1])) / 2 + 4, "class": "s2-mini", style: "font-size:" + t(10) + ";fill:" + cl.cor }, svg, cl.curto.toUpperCase());
+    });
+    [1, 10, 100, 1000].forEach(function(r){
+      el("line", { x1: x0 - 5, x2: x0, y1: gy(r), y2: gy(r), stroke: "#6F8796" }, svg);
+      el("text", { x: x0 - 9, y: gy(r) + 4, "text-anchor": "end", "class": "s2-eixo", style: "font-size:" + t(11) }, svg, fmt(conv(r), 0));
+    });
+    el("line", { x1: x0, x2: x0, y1: y0, y2: y1, stroke: "#6F8796" }, svg);
+    el("line", { x1: x0, x2: x1, y1: y1, y2: y1, stroke: "#6F8796" }, svg);
+    var ex = c ? 14 : x0 - 62;
+    el("text", { x: ex, y: (y0 + y1) / 2, "text-anchor": "middle", transform: "rotate(-90 " + ex + " " + (y0 + y1) / 2 + ")", "class": "s2-mini", style: "font-size:" + t(10.5) }, svg, "RESISTIVIDADE (" + unid().toUpperCase() + ")");
+    el("text", { x: x0, y: y1 + 38 * Math.min(G.f, 1.2), "class": "s2-mini", style: "font-size:" + t(10.5) }, svg, "ESPAÇAMENTO ENTRE ELETRODOS (m)");
+
+    var pts = linhas.map(function(l, i){ return { i: i, a: num(l.a), r: rho(l) }; }).filter(function(p){ return p.r != null; })
+      .sort(function(p, q){ return p.a - q.a; });
+    if (!pts.length) {
+      el("text", { x: (x0 + x1) / 2, y: (y0 + y1) / 2, "text-anchor": "middle", "class": "s2-eixo", style: "font-size:" + t(13) }, svg, "Preencha uma leitura para ver o perfil do solo");
+      return;
+    }
+    // eixo x com folga e marcas "redondas"
+    var amax = pts[pts.length - 1].a, passo = [.5, 1, 2, 5, 10, 20, 50].find(function(p){ return amax / p <= 5; }) || 100;
+    var xmax = Math.max(passo, Math.ceil(amax * 1.15 / passo) * passo);
+    var gx = function(a){ return x0 + a / xmax * (x1 - x0); };
+    for (var m = 0; m <= xmax + 1e-9; m += passo) {
+      el("line", { x1: gx(m), x2: gx(m), y1: y1, y2: y1 + 5, stroke: "#6F8796" }, svg);
+      el("text", { x: gx(m), y: y1 + (c ? 0 : 0) + 17, "text-anchor": m === 0 ? "start" : "middle", "class": "s2-eixo", style: "font-size:" + t(11) + (m === 0 ? ";display:none" : "") }, svg, fmt(m, 1));
+    }
+    if (pts.length > 1) {
+      var d = "";
+      pts.forEach(function(p, k){ d += (k ? "L" : "M") + gx(p.a).toFixed(1) + " " + gy(p.r).toFixed(1); });
+      el("path", { d: d, fill: "none", stroke: "#0B2233", "stroke-width": 2, "stroke-linejoin": "round" }, svg);
+    }
+    pts.forEach(function(p){
+      var at = p.i === ativa, cl = classe(p.r);
+      if (at) el("circle", { cx: gx(p.a), cy: gy(p.r), r: 10, fill: "none", stroke: cl.cor, "stroke-width": 1.5, opacity: .6 }, svg);
+      el("circle", { cx: gx(p.a), cy: gy(p.r), r: at ? 6 : 4.5, fill: cl.cor, stroke: "#0B2233", "stroke-width": 1.4 }, svg);
+      el("text", { x: gx(p.a), y: gy(p.r) - 12, "text-anchor": "middle", "class": "s2-num s2-halo-w", style: "font-size:" + t(12) }, svg, fmt(conv(p.r), 0));
+    });
+  }
+
+  /* ---------- Tabela de leituras ---------- */
   function desenhaLinhas(){
     lista.innerHTML = "";
     linhas.forEach(function(l, i){
       var row = document.createElement("div");
       row.className = "leit" + (i === ativa ? " ativa" : "");
       row.innerHTML =
-        '<label class="campo"><span class="sr">Distância entre hastes, leitura ' + (i + 1) + '</span><input inputmode="decimal" data-k="a" placeholder="ex.: 2" value="' + String(l.a).replace(/"/g, "") + '"><span class="un">m</span></label>' +
-        '<label class="campo"><span class="sr">Valor no terrômetro, leitura ' + (i + 1) + '</span><input inputmode="decimal" data-k="R" placeholder="ex.: 8,5" value="' + String(l.R).replace(/"/g, "") + '"><span class="un">Ω</span></label>' +
+        '<label class="campo"><span class="sr">Espaçamento da leitura ' + (i + 1) + '</span><input inputmode="decimal" data-k="a" placeholder="ex.: 2" value="' + String(l.a).replace(/"/g, "") + '"><span class="un">m</span></label>' +
+        '<label class="campo"><span class="sr">Resistência da leitura ' + (i + 1) + '</span><input inputmode="decimal" data-k="R" placeholder="ex.: 8,5" value="' + String(l.R).replace(/"/g, "") + '"><span class="un">Ω</span></label>' +
         '<div class="rho"></div>' +
         '<button class="rm" type="button" aria-label="Remover leitura ' + (i + 1) + '"' + (linhas.length === 1 ? " hidden" : "") + '>×</button>';
       row.querySelectorAll("input").forEach(function(inp){
@@ -375,76 +466,42 @@ var WENNER = {
   }
   function marcaAtiva(){ lista.querySelectorAll(".leit").forEach(function(r, i){ r.classList.toggle("ativa", i === ativa); }); }
 
-  $("trilho").innerHTML = WENNER.classes.map(function(c){ return '<i style="background:' + c.cor + '"></i>'; }).join("");
-  // posição no "termômetro": cada faixa ocupa 1/5, em escala logarítmica dentro dela
-  function posicao(r){
-    var lim = [1, 10, 20, 50, 100, 1000];
-    for (var i = 0; i < 5; i++) {
-      if (r < lim[i + 1] || i === 4) {
-        var f = (Math.log(Math.max(r, lim[i])) - Math.log(lim[i])) / (Math.log(lim[i + 1]) - Math.log(lim[i]));
-        return Math.min(99, (i + Math.min(1, Math.max(0, f))) * 20);
-      }
-    }
-  }
-
   function atualiza(){
     lista.querySelectorAll(".leit").forEach(function(row, i){
       var r = rho(linhas[i]), cel = row.querySelector(".rho");
       if (r == null) { cel.className = "rho vazio"; cel.textContent = "—"; return; }
-      var c = classe(r);
+      var cl = classe(r);
       cel.className = "rho";
-      cel.innerHTML = fmt(conv(r)) + " " + unid() + '<small style="color:' + c.cor + '">' + c.nome + "</small>";
+      cel.innerHTML = fmt(conv(r)) + " " + unid() + '<small style="color:' + cl.cor + '">' + cl.nome + "</small>";
     });
 
+    var validas = linhas.filter(function(l){ return rho(l) != null; }).length;
     var idx = rho(linhas[ativa]) != null ? ativa : linhas.findIndex(function(l){ return rho(l) != null; });
-    var pino = $("pino"), ver = $("veredito");
+    $("w-n").textContent = validas;
+    var st = $("w-status");
     if (idx < 0) {
-      $("res-valor").textContent = "—";
-      $("res-titulo").textContent = "Resultado";
-      pino.hidden = true;
-      ver.innerHTML = "<b>Esperando a primeira leitura</b><span>Digite a distância entre as hastes e o valor do terrômetro.</span>";
-      $("res-formula").innerHTML = "ρ = 2π × a × R";
+      $("w-rho").textContent = "—"; $("w-rho").style.color = "";
+      $("w-prof").textContent = "—";
+      st.className = "sim2-status";
+      $("w-t").textContent = "Aguardando leitura.";
+      $("w-p").textContent = "Informe o espaçamento (a) e a resistência (R) lida no terrômetro.";
     } else {
-      var l = linhas[idx], r = rho(l), c = classe(r), a = num(l.a);
-      $("res-titulo").textContent = linhas.length > 1 ? "Leitura " + (idx + 1) + " · hastes a " + fmt(a) + " m" : "Resistividade do solo";
-      $("res-valor").innerHTML = fmt(conv(r)) + "<small>" + unid() + "</small>";
-      pino.hidden = false; pino.style.left = posicao(r) + "%";
-      ver.innerHTML = '<b style="color:' + c.cor + '">' + c.nome + "</b><span>" + c.frase + "</span>";
-      $("res-formula").innerHTML = "ρ = 2π × " + fmt(a) + " m × " + fmt(num(l.R)) + " Ω = <b>" + fmt(r) + " Ω·m</b>";
+      var l = linhas[idx], r = rho(l), cl = classe(r), a = num(l.a);
+      $("w-rho").innerHTML = fmt(conv(r)) + '<small> ' + unid() + "</small>";
+      $("w-rho").style.color = cl.cor;
+      $("w-prof").textContent = "≈ " + fmt(a, 1) + " m";
+      st.className = "sim2-status " + cl.nivel;
+      $("w-t").textContent = cl.nome + ".";
+      $("w-p").textContent = fmt(conv(r)) + " " + unid() + " com espaçamento de " + fmt(a, 1) + " m" + (linhas.length > 1 ? " (leitura " + (idx + 1) + ")" : "") + ". " + cl.frase;
     }
-    desenhaWenner();
-    desenhaPerfil();
+    desenha();
     $("enviar").href = "https://wa.me/" + WENNER.whatsapp + "?text=" + encodeURIComponent(texto(true));
-  }
-
-  function desenhaPerfil(){
-    var svg = $("perfil");
-    var pts = linhas.map(function(l){ return { a: num(l.a), r: rho(l) }; }).filter(function(p){ return p.r != null; })
-      .sort(function(p, q){ return p.a - q.a; });
-    var distintos = pts.filter(function(p, i){ return !i || p.a !== pts[i - 1].a; });
-    if (distintos.length < 2) { svg.setAttribute("hidden", ""); return; }
-    svg.removeAttribute("hidden"); svg.innerHTML = "";
-    var X0 = 48, X1 = 404, Y0 = 26, Y1 = 136;
-    var amax = distintos[distintos.length - 1].a, rmax = Math.max.apply(null, distintos.map(function(p){ return conv(p.r); })) * 1.18;
-    function px(a){ return X0 + a / amax * (X1 - X0); }
-    function py(v){ return Y1 - v / rmax * (Y1 - Y0); }
-    el("text", { x: 12, y: 16, style: "font-weight:600;fill:#DCE5EA" }, svg, "Como o solo muda com a profundidade (" + unid() + ")");
-    el("line", { x1: X0, y1: Y1, x2: X1, y2: Y1, stroke: "rgba(255,255,255,.18)" }, svg);
-    el("text", { x: X1, y: 164, "text-anchor": "end" }, svg, "Distância entre hastes (m)");
-    var d = "";
-    distintos.forEach(function(p, i){ d += (i ? "L" : "M") + px(p.a).toFixed(1) + " " + py(conv(p.r)).toFixed(1); });
-    el("path", { d: d, fill: "none", stroke: "#F5B82E", "stroke-width": 2.5 }, svg);
-    distintos.forEach(function(p){
-      el("circle", { cx: px(p.a), cy: py(conv(p.r)), r: 5, fill: classe(p.r).cor }, svg);
-      el("text", { x: px(p.a), y: py(conv(p.r)) - 10, "text-anchor": "middle", style: "fill:#fff;font-weight:600" }, svg, fmt(conv(p.r), 0));
-      el("text", { x: px(p.a), y: Y1 + 15, "text-anchor": "middle" }, svg, fmt(p.a));
-    });
   }
 
   function texto(paraWpp){
     var val = linhas.map(function(l){
       var r = rho(l); if (r == null) return null;
-      return "• hastes a " + fmt(num(l.a)) + " m | terrômetro " + fmt(num(l.R)) + " Ω | ρ = " + fmt(conv(r)) + " " + unid() + " (" + classe(r).nome.toLowerCase() + ")";
+      return "• a = " + fmt(num(l.a)) + " m | R = " + fmt(num(l.R)) + " Ω | ρ = " + fmt(conv(r)) + " " + unid() + " (" + classe(r).nome.toLowerCase() + ")";
     }).filter(Boolean);
     var cab = paraWpp ? "Olá! Fiz medições de resistividade do solo (método Wenner) pela calculadora do site e gostaria de ajuda para interpretar:" : "Resistividade do solo (método Wenner), ρ = 2π × a × R";
     return cab + "\n" + (val.length ? val.join("\n") : "(sem leituras ainda)") + (paraWpp ? "" : "\nCalculado na calculadora da TESTETECH ENGINEERING");
@@ -468,5 +525,12 @@ var WENNER = {
     if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(txt).then(ok, fallback); else fallback();
   });
 
-  desenhaLinhas(); atualiza();
+  function talvezRemonta(){
+    var c = svg.parentNode.clientWidth < 640;
+    if (c !== compactoAtual) { compactoAtual = c; monta(); }
+  }
+  window.addEventListener("resize", talvezRemonta);
+  desenhaLinhas();
+  talvezRemonta();
+  atualiza();
 })();

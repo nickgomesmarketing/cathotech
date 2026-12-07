@@ -688,7 +688,7 @@ footer a:hover{color:#fff}
 .sim2-status.alerta{background:#FFF8E8;border-color:#F6E2AE}.sim2-status.alerta .dot{background:#E3A21A;box-shadow:0 0 0 5px rgba(227,162,26,.2)}
 .sim2-status.perigo{background:#FDF1ED;border-color:#F5D3C8}.sim2-status.perigo .dot{background:#D9613F;box-shadow:0 0 0 5px rgba(217,97,63,.18)}
 .sim2-nota{font-size:12.5px;color:var(--texto-suave);line-height:1.5;margin-top:-10px}
-.sim2 + .lab{margin-top:32px}
+.sim2 + .lab,.sim2 + .sim2{margin-top:32px}
 @media (max-width:980px){
   .sim2-ctrl{grid-template-columns:1fr 1fr}
   .sim2-ctrl .c-bloco:first-child{grid-column:1/-1}
@@ -705,6 +705,23 @@ footer a:hover{color:#fff}
   .sim2-ctrl{grid-template-columns:1fr;gap:24px}
   .sim2-status{flex-wrap:wrap}
   .sim2-status .btn{width:100%}
+}
+/* Calculadora V2 */
+.calc2-ctrl{display:grid;gap:4px}
+.calc2-ctrl .c-tit{align-items:center}
+.unid2{width:150px}
+.unid2 button{padding:7px 6px;font-size:13.5px}
+.calc2 .leit.ativa{background:#F4F7F9}
+.calc2 .btn-add{margin-top:6px}
+.s2-halo-w{paint-order:stroke;stroke:#F6F2EA;stroke-width:4px;stroke-linejoin:round}
+.calc2-svg .s2-num.s2-halo-w{stroke:#FCFDFD}
+.w-acoes{display:flex;flex-wrap:wrap;gap:10px;flex:none}
+.btn-contorno{border:1.5px solid var(--abismo);color:var(--abismo);background:transparent}
+.btn-contorno:hover{background:var(--abismo);color:#fff}
+.sim2-kpis dd small{font-size:.5em;font-weight:600;margin-left:3px}
+@media (max-width:600px){
+  .w-acoes{width:100%}
+  .w-acoes .btn{flex:1}
 }
 /* CTA com espaço próprio */
 .cta-secao{padding:110px 0}

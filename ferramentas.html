@@ -9,7 +9,6 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css">
-<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
 </head>
 <body>
 
@@ -133,44 +132,47 @@
     </article>
 
     <!-- CALCULADORA -->
-    <article class="lab lab-solo rv" id="resistividade">
-      <header class="lab-head">
-        <span class="lab-num">02</span>
-        <div class="lab-tit"><h3>O solo do seu terreno é agressivo?</h3><p>Calculadora de resistividade do solo pelo método de Wenner, feita para usar no campo.</p></div>
-      </header>
-      <div class="solo-grid">
-        <div class="solo-esq">
-          <p class="solo-expl">No campo, o técnico crava quatro hastes em linha, todas na mesma distância, e liga o terrômetro. Anote aqui a distância entre as hastes e o valor que o aparelho mostrou.</p>
-          <svg class="wenner2" id="wenner2" viewBox="0 0 520 230" role="img" aria-label="Quatro hastes cravadas no solo ligadas ao terrômetro; a área tracejada mostra até onde a medição alcança"></svg>
-          <div class="leit-head"><span>Distância entre hastes</span><span>Valor no terrômetro</span><span>Resultado</span><span></span></div>
-          <div id="leituras"></div>
-          <button class="btn-add" id="add-leit" type="button">+ Medir com outra distância</button>
-          <p class="calc-dica">Quanto mais afastadas as hastes, mais fundo a medição alcança. Medir com várias distâncias mostra como o solo muda em profundidade.</p>
+    <article class="sim2 calc2 rv" id="resistividade">
+      <div class="sim2-topo">
+        <div class="sim2-titulo">
+          <p class="sim2-rot">02 · Calculadora</p>
+          <h3>Resistividade do solo pelo método de Wenner</h3>
+          <p class="sim2-desc">Informe o espaçamento entre os eletrodos e a resistência lida no terrômetro para classificar a agressividade do solo.</p>
         </div>
-        <div class="solo-res">
-          <div class="res-top"><span id="res-titulo">Resultado</span>
-            <div class="unid-tog" role="group" aria-label="Unidade" id="unid"><button type="button" data-u="m" aria-pressed="true">Ω·m</button><button type="button" data-u="cm" aria-pressed="false">Ω·cm</button></div>
-          </div>
-          <div class="valor" id="res-valor" aria-live="polite">—</div>
-          <div class="medidor-solo">
-            <span class="pino" id="pino" hidden></span>
-            <div class="trilho" id="trilho"></div>
-            <div class="extremos"><span>mais agressivo</span><span>menos agressivo</span></div>
-          </div>
-          <p class="veredito" id="veredito"><b>Esperando a primeira leitura</b><span>Digite a distância entre as hastes e o valor do terrômetro.</span></p>
-          <svg class="perfil" id="perfil" viewBox="0 0 420 170" role="img" aria-label="Como a resistividade muda com a distância entre as hastes" hidden></svg>
-          <details class="formula-det">
-            <summary>Como a conta é feita</summary>
-            <div class="formula" id="res-formula">ρ = 2π × a × R</div>
-            <p class="sim-nota">ρ é a resistividade, a é a distância entre as hastes (em metros) e R é o valor lido no terrômetro (em ohms). A classificação de agressividade é uma referência de mercado; a interpretação final cabe ao engenheiro responsável.</p>
-          </details>
-          <div class="res-acoes">
-            <button class="btn btn-escuro" type="button" id="copiar">Copiar resultados</button>
-            <a class="btn btn-sinal" id="enviar" href="#" target="_blank" rel="noopener"><svg><use href="#i-wpp"/></svg>Enviar a um engenheiro</a>
-          </div>
-          <p class="sim-nota">Suas leituras ficam salvas só neste navegador.</p>
+        <dl class="sim2-kpis">
+          <div><dt>Resistividade</dt><dd id="w-rho">—</dd></div>
+          <div><dt>Profundidade</dt><dd id="w-prof">—</dd></div>
+          <div><dt>Leituras</dt><dd id="w-n">0</dd></div>
+        </dl>
+      </div>
+
+      <figure class="sim2-fig">
+        <svg class="sim2-svg calc2-svg" id="w2" role="img" aria-label="Corte do terreno com o arranjo de Wenner (terrômetro e quatro eletrodos igualmente espaçados) e, abaixo, o perfil de resistividade por espaçamento sobre as faixas de agressividade do solo."></svg>
+        <figcaption class="sim2-legenda">
+          <span><b>1</b>Terrômetro</span><span><b>2</b>Eletrodos de corrente (C1, C2)</span><span><b>3</b>Eletrodos de potencial (P1, P2)</span>
+          <span class="sep" aria-hidden="true"></span>
+          <span id="w-legenda-faixas"></span>
+        </figcaption>
+      </figure>
+
+      <div class="calc2-ctrl">
+        <div class="c-tit"><span>Leituras de campo</span>
+          <div class="sim2-seg unid2" role="group" aria-label="Unidade" id="unid"><button type="button" data-u="m" aria-pressed="true">Ω·m</button><button type="button" data-u="cm" aria-pressed="false">Ω·cm</button></div>
+        </div>
+        <div class="leit-head"><span>Espaçamento (a)</span><span>Resistência (R)</span><span>Resistividade (ρ)</span><span></span></div>
+        <div id="leituras"></div>
+        <button class="btn-add" id="add-leit" type="button">+ Adicionar espaçamento</button>
+      </div>
+
+      <div class="sim2-status" id="w-status" role="status" aria-live="polite">
+        <span class="dot" aria-hidden="true"></span>
+        <p><b id="w-t"></b> <span id="w-p"></span></p>
+        <div class="w-acoes">
+          <button class="btn btn-contorno" type="button" id="copiar">Copiar resultados</button>
+          <a class="btn btn-escuro" id="enviar" href="#" target="_blank" rel="noopener">Enviar a um engenheiro</a>
         </div>
       </div>
+      <p class="sim2-nota">Cálculo: ρ = 2π × a × R, com o espaçamento a em metros e a resistência R em ohms. A profundidade investigada é aproximadamente igual ao espaçamento. Crave os eletrodos a no máximo 1/20 do espaçamento. Classificação de corrosividade usada como referência de mercado; a interpretação final cabe ao engenheiro responsável. Suas leituras ficam salvas só neste navegador.</p>
     </article>
   </div>
 </section>
