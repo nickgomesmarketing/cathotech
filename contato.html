@@ -9,6 +9,16 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css">
+<script>
+/* idioma salvo e transição entre páginas (antes de desenhar a página) */
+(function(d){var h=d.documentElement,l=null;
+try{l=new URLSearchParams(location.search).get("lang")||localStorage.getItem("tt-lang");}catch(e){}
+if(!l)l=/^pt/i.test(navigator.language||"pt")?"pt":"en";
+h.setAttribute("data-lang",l);
+h.classList.add("CSSViewTransitionRule" in window?"vt":"sem-vt");
+if(l==="en"){h.classList.add("i18n-pend");setTimeout(function(){h.classList.remove("i18n-pend");},1500);}
+})(document);
+</script>
 </head>
 <body>
 
@@ -52,6 +62,7 @@
       <svg><use href="#i-logo"/></svg>
       <span class="brand-txt">TESTETECH<small>ENGINEERING</small></span>
     </a>
+    <div class="idioma" role="group" aria-label="Idioma / Language" data-no-i18n><button type="button" data-lang="pt" aria-pressed="true">PT</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div>
     <button class="burger" aria-label="Abrir menu" aria-expanded="false" aria-controls="menu"><span></span><span></span><span></span></button>
     <nav class="menu" id="menu" aria-label="Principal">
       <a href="index.html">Início</a>
@@ -67,12 +78,15 @@
 </header>
 
 <main class="interna">
-<section class="secao">
-  <div class="wrap contato-grid">
-    <div>
-      <p class="kicker">Contato</p>
-      <h2>Como prefere<br>falar com a gente?</h2>
-      <div class="canais">
+<section class="secao contato2">
+  <div class="wrap">
+    <div class="secao-head rv">
+      <h2>Como prefere falar com a gente?</h2>
+      <p class="lead">Escolha o canal que preferir. Um engenheiro responde e, se for o caso, prepara a proposta para o seu ativo.</p>
+    </div>
+    <div class="contato-grid">
+      <div>
+        <div class="canais">
       <a class="canal rv" href="https://wa.me/5522998103245?text=Ol%C3%A1%21%20Vim%20pelo%20site%20e%20gostaria%20de%20falar%20com%20a%20equipe." target="_blank" rel="noopener">
         <span class="ico"><svg><use href="#i-wpp"/></svg></span>
         <span><b>WhatsApp</b>+55 22 99810-3245 · resposta mais rápida</span>
@@ -93,43 +107,55 @@
         <span><b>Formas de pagamento</b>Pix, boleto, cartão em até 3x e faturado para empresas</span>
         <svg class="seta"><use href="#i-seta"/></svg>
       </a>
+        </div>
+        <p class="aviso">Atendimento em português.</p>
       </div>
-      <p class="aviso">Atendimento em português.</p>
-    </div>
 
-    <form class="form-contato rv" id="form-contato" novalidate>
-      <h3>Envie sua mensagem</h3>
-      <p class="desc">Preencha e escolha como enviar. A mensagem já chega escrita para a equipe.</p>
-      <label class="f-campo"><span>Nome</span><input name="nome" autocomplete="name" required></label>
-      <label class="f-campo"><span>Empresa</span><input name="empresa" autocomplete="organization"></label>
-      <label class="f-campo"><span>Assunto</span>
-        <select name="assunto">
-          <option>Orçamento de serviço</option>
-          <option>Compra de produto</option>
-          <option>Dúvida técnica</option>
-          <option>Pagamento</option>
-          <option>Outro assunto</option>
-        </select>
-      </label>
-      <label class="f-campo"><span>Mensagem</span><textarea name="mensagem" rows="5" required placeholder="Conte o que você precisa: tipo de ativo, local, prazo…"></textarea></label>
-      <p class="f-erro" id="f-erro" role="alert"></p>
-      <div class="f-acoes">
-        <button class="btn btn-sinal" type="submit" data-via="wpp"><svg><use href="#i-wpp"/></svg>Enviar pelo WhatsApp</button>
-        <button class="btn btn-escuro" type="submit" data-via="email"><svg><use href="#i-mail"/></svg>Enviar por e-mail</button>
-      </div>
-    </form>
+      <form class="form-contato rv" id="form-contato" novalidate>
+        <h3>Envie sua mensagem</h3>
+        <p class="desc">Preencha e escolha como enviar. A mensagem já chega escrita para a equipe.</p>
+        <div class="f-dupla">
+          <label class="f-campo"><span>Nome</span><input name="nome" autocomplete="name" required></label>
+          <label class="f-campo"><span>Empresa</span><input name="empresa" autocomplete="organization"></label>
+        </div>
+        <label class="f-campo"><span>Assunto</span>
+          <select name="assunto">
+            <option>Orçamento de serviço</option>
+            <option>Compra de produto</option>
+            <option>Dúvida técnica</option>
+            <option>Pagamento</option>
+            <option>Outro assunto</option>
+          </select>
+        </label>
+        <label class="f-campo"><span>Mensagem</span><textarea name="mensagem" rows="5" required placeholder="Conte o que você precisa: tipo de ativo, local, prazo…"></textarea></label>
+        <p class="f-erro" id="f-erro" role="alert"></p>
+        <div class="f-acoes">
+          <button class="btn btn-sinal" type="submit" data-via="wpp"><svg><use href="#i-wpp"/></svg>Enviar pelo WhatsApp</button>
+          <button class="btn btn-contorno-claro" type="submit" data-via="email"><svg><use href="#i-mail"/></svg>Enviar por e-mail</button>
+        </div>
+      </form>
+    </div>
   </div>
 </section>
 <section class="wrap cta-secao" id="contato">
-  <div class="cta rv">
-    <div>
+  <div class="cta2 rv">
+    <svg class="cta2-deco" viewBox="0 0 600 300" aria-hidden="true" preserveAspectRatio="none"><path d="M0 70 C60 68 110 74 160 70 C190 68 205 210 250 212 C300 214 380 205 460 208 S560 206 600 206" fill="none" stroke="#F5B82E" stroke-width="3"/><rect x="0" y="150" width="600" height="150" fill="rgba(63,181,138,.08)"/><line x1="0" y1="150" x2="600" y2="150" stroke="#3FB58A" stroke-width="1.5" stroke-dasharray="6 7"/></svg>
+    <div class="cta2-txt">
       <h2>Conte com a TESTETECH no seu próximo projeto</h2>
-      <p>Fale direto com um engenheiro sobre as necessidades técnicas do seu ativo e receba uma proposta.</p>
+      <p>Fale direto com um engenheiro sobre as necessidades técnicas do seu ativo e receba uma proposta sob medida.</p>
+      <ol class="cta2-passos">
+        <li><b>1</b><span>Conte o que precisa</span></li>
+        <li><b>2</b><span>Um engenheiro analisa</span></li>
+        <li><b>3</b><span>Receba a proposta</span></li>
+      </ol>
     </div>
-    <div class="cta-acoes">
-      <a class="btn btn-sinal" href="https://wa.me/5522998103245?text=Ol%C3%A1%2C%20gostaria%20de%20solicitar%20uma%20proposta%20t%C3%A9cnica." target="_blank" rel="noopener"><svg><use href="#i-wpp"/></svg>Solicitar orçamento</a>
-      <a class="contato" href="https://wa.me/5522998103245" target="_blank" rel="noopener"><svg><use href="#i-wpp"/></svg>+55 22 99810-3245</a>
-      <a class="contato" href="mailto:contato@testetech.com.br?subject=Solicita%C3%A7%C3%A3o%20de%20proposta"><svg><use href="#i-mail"/></svg>contato@testetech.com.br</a>
+    <div class="cta2-acoes">
+      <a class="btn btn-sinal cta2-btn" href="contato.html" data-kato="orcamento"><svg><use href="#i-kato"/></svg>Montar meu pedido de orçamento</a>
+      <p class="cta2-ou">Leva menos de um minuto, com o assistente Kato.</p>
+      <div class="cta2-diretos">
+        <a class="cta2-dir" href="https://wa.me/5522998103245?text=Ol%C3%A1%21%20Vim%20pelo%20site%20e%20gostaria%20de%20solicitar%20uma%20proposta." target="_blank" rel="noopener"><span class="ic"><svg><use href="#i-wpp"/></svg></span><span><small>WhatsApp</small>+55 22 99810-3245</span></a>
+        <a class="cta2-dir" href="mailto:contato@testetech.com.br?subject=Solicita%C3%A7%C3%A3o%20de%20proposta"><span class="ic"><svg><use href="#i-mail"/></svg></span><span><small>E-mail</small>contato@testetech.com.br</span></a>
+      </div>
     </div>
   </div>
 </section>
@@ -160,9 +186,9 @@
       </div>
     </div>
     <div class="rod-base">
-      <span>© <span id="ano"></span> TESTETECH ENGINEERING. Todos os direitos reservados.</span>
-      <span class="rod-base-dir"><a href="https://nickgomes.com" target="_blank" rel="noopener">Site feito por Nick Gomes</a>
-      <a class="rod-topo" href="#topo" aria-label="Voltar ao topo">Topo <svg><use href="#i-seta"/></svg></a></span>
+      <span class="rod-copy">© <span id="ano"></span> TESTETECH ENGINEERING. <span>Todos os direitos reservados.</span></span>
+      <a class="rod-credito" href="https://nickgomes.com" target="_blank" rel="noopener">Site feito por Nick Gomes</a>
+      <span class="rod-base-dir"><a class="rod-topo" href="#topo" aria-label="Voltar ao topo">Topo <svg><use href="#i-seta"/></svg></a></span>
     </div>
   </div>
 </footer>
@@ -186,6 +212,7 @@
   <p class="kato-rodape" id="kato-rodape"></p>
 </section>
 
+<script src="assets/i18n.js"></script>
 <script src="assets/site.js"></script>
 <script src="assets/kato.js"></script>
 <script src="assets/contato.js"></script>

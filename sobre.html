@@ -9,6 +9,16 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css">
+<script>
+/* idioma salvo e transição entre páginas (antes de desenhar a página) */
+(function(d){var h=d.documentElement,l=null;
+try{l=new URLSearchParams(location.search).get("lang")||localStorage.getItem("tt-lang");}catch(e){}
+if(!l)l=/^pt/i.test(navigator.language||"pt")?"pt":"en";
+h.setAttribute("data-lang",l);
+h.classList.add("CSSViewTransitionRule" in window?"vt":"sem-vt");
+if(l==="en"){h.classList.add("i18n-pend");setTimeout(function(){h.classList.remove("i18n-pend");},1500);}
+})(document);
+</script>
 </head>
 <body>
 
@@ -52,6 +62,7 @@
       <svg><use href="#i-logo"/></svg>
       <span class="brand-txt">TESTETECH<small>ENGINEERING</small></span>
     </a>
+    <div class="idioma" role="group" aria-label="Idioma / Language" data-no-i18n><button type="button" data-lang="pt" aria-pressed="true">PT</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div>
     <button class="burger" aria-label="Abrir menu" aria-expanded="false" aria-controls="menu"><span></span><span></span><span></span></button>
     <nav class="menu" id="menu" aria-label="Principal">
       <a href="index.html">Início</a>
@@ -67,19 +78,21 @@
 </header>
 
 <main class="interna">
-<section class="secao sobre" id="sobre">
-  <div class="wrap sobre-grid">
-    <div class="foto rv"><div class="ph"><svg><use href="#i-camera"/></svg>Foto da equipe em campo</div></div>
-    <div class="rv">
-      <p class="kicker">Sobre a TESTETECH</p>
-      <h2>Quem somos</h2>
-      <p class="lead">A TESTETECH ENGINEERING atua com engenharia elétrica, proteção catódica, controle de corrosão, inspeção e manutenção, atendendo estruturas e instalações industriais onshore e offshore.</p>
-      <ul class="pontos">
-        <li><svg><use href="#i-check"/></svg>Projetos e soluções técnicas personalizadas</li>
-        <li><svg><use href="#i-check"/></svg>Inspeções e suporte especializado</li>
-        <li><svg><use href="#i-check"/></svg>Foco em confiabilidade e segurança</li>
-        <li><svg><use href="#i-check"/></svg>Atuação em ambientes industriais e marítimos</li>
-      </ul>
+<section class="secao sobre2" id="sobre">
+  <div class="wrap">
+    <div class="sobre2-grid">
+      <div class="sobre2-txt rv">
+        <h2>Quem somos</h2>
+        <p class="lead">A TESTETECH ENGINEERING atua com engenharia elétrica, proteção catódica, controle de corrosão, inspeção e manutenção, atendendo estruturas e instalações industriais onshore e offshore.</p>
+        <p class="sobre2-extra">Do primeiro levantamento de campo ao monitoramento do sistema instalado, a mesma equipe técnica acompanha o ativo, com registro de cada etapa e foco em segurança e confiabilidade.</p>
+      </div>
+      <div class="foto sobre2-foto rv"><div class="ph"><svg><use href="#i-camera"/></svg>Foto da equipe em campo</div></div>
+    </div>
+    <div class="pontos2 rv">
+        <div class="ponto-card"><span class="ico"><svg><use href="#i-plano"/></svg></span><div><b>Projetos sob medida</b><span>Soluções técnicas personalizadas para cada ativo.</span></div></div>
+        <div class="ponto-card"><span class="ico"><svg><use href="#i-lupa"/></svg></span><div><b>Inspeção e suporte</b><span>Inspeções de campo e suporte especializado.</span></div></div>
+        <div class="ponto-card"><span class="ico"><svg><use href="#i-escudo"/></svg></span><div><b>Confiabilidade</b><span>Foco em segurança e no funcionamento do sistema.</span></div></div>
+        <div class="ponto-card"><span class="ico"><svg><use href="#i-navio"/></svg></span><div><b>Terra e mar</b><span>Atuação em ambientes industriais e marítimos.</span></div></div>
     </div>
   </div>
 </section>
@@ -87,12 +100,12 @@
 <section class="secao">
   <div class="wrap">
     <div class="secao-head rv">
-      <div><p class="kicker">O que nos guia</p><h2>Compromissos em<br>cada projeto</h2></div>
+      <h2>Compromissos em cada projeto</h2>
     </div>
     <div class="valores">
-      <div class="valor-card rv"><span class="ico"><svg><use href="#i-escudo"/></svg></span><h3>Segurança</h3><p>Soluções pensadas para proteger pessoas, instalações e o meio ambiente, com atenção às normas aplicáveis.</p></div>
-      <div class="valor-card rv"><span class="ico"><svg><use href="#i-alvo"/></svg></span><h3>Confiabilidade</h3><p>Projetos dimensionados a partir de medições reais de campo, para o sistema funcionar como planejado.</p></div>
-      <div class="valor-card rv"><span class="ico"><svg><use href="#i-ciclo"/></svg></span><h3>Acompanhamento</h3><p>A mesma equipe técnica acompanha o ativo do diagnóstico ao monitoramento.</p></div>
+      <div class="valor-card rv"><span class="valor-num" aria-hidden="true">01</span><span class="ico"><svg><use href="#i-escudo"/></svg></span><h3>Segurança</h3><p>Soluções pensadas para proteger pessoas, instalações e o meio ambiente, com atenção às normas aplicáveis.</p></div>
+      <div class="valor-card rv"><span class="valor-num" aria-hidden="true">02</span><span class="ico"><svg><use href="#i-alvo"/></svg></span><h3>Confiabilidade</h3><p>Projetos dimensionados a partir de medições reais de campo, para o sistema funcionar como planejado.</p></div>
+      <div class="valor-card rv"><span class="valor-num" aria-hidden="true">03</span><span class="ico"><svg><use href="#i-ciclo"/></svg></span><h3>Acompanhamento</h3><p>A mesma equipe técnica acompanha o ativo do diagnóstico ao monitoramento.</p></div>
     </div>
   </div>
 </section>
@@ -100,24 +113,14 @@
 <section class="secao branco" id="processo">
   <div class="wrap">
     <div class="secao-head rv">
-      <div><p class="kicker">Como trabalhamos</p><h2>Do diagnóstico ao<br>ativo protegido</h2></div>
+      <h2>Do diagnóstico ao ativo protegido</h2>
     </div>
-    <div class="passos rv">
-      <div class="passo"><h3>Diagnóstico</h3><p>Levantamento de campo, medições e análise das condições de corrosão do ativo.</p></div>
-      <div class="passo"><h3>Projeto</h3><p>Dimensionamento do sistema e especificação de materiais conforme normas aplicáveis.</p></div>
-      <div class="passo"><h3>Instalação</h3><p>Execução, montagem e comissionamento com registro técnico de cada etapa.</p></div>
-      <div class="passo"><h3>Monitoramento</h3><p>Inspeções periódicas e manutenção para manter o ativo dentro da faixa de proteção.</p></div>
+    <div class="passos2 rv">
+      <div class="passo2"><span class="p-num">01</span><h3>Diagnóstico</h3><p>Levantamento de campo, medições e análise das condições de corrosão do ativo.</p></div>
+      <div class="passo2"><span class="p-num">02</span><h3>Projeto</h3><p>Dimensionamento do sistema e especificação de materiais conforme normas aplicáveis.</p></div>
+      <div class="passo2"><span class="p-num">03</span><h3>Instalação</h3><p>Execução, montagem e comissionamento com registro técnico de cada etapa.</p></div>
+      <div class="passo2"><span class="p-num">04</span><h3>Monitoramento</h3><p>Inspeções periódicas e manutenção para manter o ativo dentro da faixa de proteção.</p></div>
     </div>
-  </div>
-</section>
-
-<!-- ÁREAS DE ATUAÇÃO -->
-<section class="atuacao" aria-label="Áreas de atuação">
-  <div class="wrap atuacao-grid">
-    <div class="atuacao-item"><svg><use href="#i-dut"/></svg><div><b>Dutos e tanques</b><span>Estruturas enterradas</span></div></div>
-    <div class="atuacao-item"><svg><use href="#i-plat"/></svg><div><b>Offshore</b><span>Plataformas e píeres</span></div></div>
-    <div class="atuacao-item"><svg><use href="#i-navio"/></svg><div><b>Naval</b><span>Cascos e embarcações</span></div></div>
-    <div class="atuacao-item"><svg><use href="#i-fab"/></svg><div><b>Industrial</b><span>Plantas e subestações</span></div></div>
   </div>
 </section>
 
@@ -148,9 +151,9 @@
       </div>
     </div>
     <div class="rod-base">
-      <span>© <span id="ano"></span> TESTETECH ENGINEERING. Todos os direitos reservados.</span>
-      <span class="rod-base-dir"><a href="https://nickgomes.com" target="_blank" rel="noopener">Site feito por Nick Gomes</a>
-      <a class="rod-topo" href="#topo" aria-label="Voltar ao topo">Topo <svg><use href="#i-seta"/></svg></a></span>
+      <span class="rod-copy">© <span id="ano"></span> TESTETECH ENGINEERING. <span>Todos os direitos reservados.</span></span>
+      <a class="rod-credito" href="https://nickgomes.com" target="_blank" rel="noopener">Site feito por Nick Gomes</a>
+      <span class="rod-base-dir"><a class="rod-topo" href="#topo" aria-label="Voltar ao topo">Topo <svg><use href="#i-seta"/></svg></a></span>
     </div>
   </div>
 </footer>
@@ -174,6 +177,7 @@
   <p class="kato-rodape" id="kato-rodape"></p>
 </section>
 
+<script src="assets/i18n.js"></script>
 <script src="assets/site.js"></script>
 <script src="assets/kato.js"></script>
 </body>

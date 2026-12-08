@@ -9,6 +9,16 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css">
+<script>
+/* idioma salvo e transição entre páginas (antes de desenhar a página) */
+(function(d){var h=d.documentElement,l=null;
+try{l=new URLSearchParams(location.search).get("lang")||localStorage.getItem("tt-lang");}catch(e){}
+if(!l)l=/^pt/i.test(navigator.language||"pt")?"pt":"en";
+h.setAttribute("data-lang",l);
+h.classList.add("CSSViewTransitionRule" in window?"vt":"sem-vt");
+if(l==="en"){h.classList.add("i18n-pend");setTimeout(function(){h.classList.remove("i18n-pend");},1500);}
+})(document);
+</script>
 </head>
 <body>
 
@@ -52,6 +62,7 @@
       <svg><use href="#i-logo"/></svg>
       <span class="brand-txt">TESTETECH<small>ENGINEERING</small></span>
     </a>
+    <div class="idioma" role="group" aria-label="Idioma / Language" data-no-i18n><button type="button" data-lang="pt" aria-pressed="true">PT</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div>
     <button class="burger" aria-label="Abrir menu" aria-expanded="false" aria-controls="menu"><span></span><span></span><span></span></button>
     <nav class="menu" id="menu" aria-label="Principal">
       <a href="index.html" aria-current="page">Início</a>
@@ -72,7 +83,7 @@
   <div class="wrap hero-grid">
     <div>
       <div class="hero-tags"><span>Onshore</span><span>Offshore</span><span>Naval</span><span>Industrial</span></div>
-      <h1>Engenharia aplicada <span class="l2">à integridade de ativos.</span></h1>
+      <h1 class="maquina" aria-label="Engenharia aplicada à integridade de ativos."><span class="l1" aria-hidden="true">Engenharia aplicada</span><span class="l2" aria-hidden="true">à integridade de ativos.</span></h1>
       <p class="lead">Engenharia elétrica, proteção catódica e controle de corrosão para dutos, tanques, plataformas e embarcações, do projeto ao monitoramento.</p>
       <div class="hero-actions">
         <a class="btn btn-sinal" href="https://wa.me/5522998103245?text=Ol%C3%A1%2C%20gostaria%20de%20solicitar%20um%20or%C3%A7amento." target="_blank" rel="noopener"><svg><use href="#i-wpp"/></svg>Falar com um especialista</a>
@@ -99,55 +110,56 @@
   </div>
 </section>
 
-<!-- ÁREAS DE ATUAÇÃO -->
-<section class="atuacao" aria-label="Áreas de atuação">
-  <div class="wrap atuacao-grid">
-    <div class="atuacao-item"><svg><use href="#i-dut"/></svg><div><b>Dutos e tanques</b><span>Estruturas enterradas</span></div></div>
-    <div class="atuacao-item"><svg><use href="#i-plat"/></svg><div><b>Offshore</b><span>Plataformas e píeres</span></div></div>
-    <div class="atuacao-item"><svg><use href="#i-navio"/></svg><div><b>Naval</b><span>Cascos e embarcações</span></div></div>
-    <div class="atuacao-item"><svg><use href="#i-fab"/></svg><div><b>Industrial</b><span>Plantas e subestações</span></div></div>
-  </div>
+<!-- ÁREAS DE ATUAÇÃO (faixa passando) -->
+<section class="faixa" aria-label="Áreas de atuação">
+  <div class="fx-trilho"><div class="fx-grupo"><div class="fx-item"><svg><use href="#i-dut"/></svg><b>Dutos e tanques</b><span>Estruturas enterradas</span></div><div class="fx-item"><svg><use href="#i-plat"/></svg><b>Offshore</b><span>Plataformas e píeres</span></div><div class="fx-item"><svg><use href="#i-navio"/></svg><b>Naval</b><span>Cascos e embarcações</span></div><div class="fx-item"><svg><use href="#i-fab"/></svg><b>Industrial</b><span>Plantas e subestações</span></div></div><div class="fx-grupo" aria-hidden="true"><div class="fx-item"><svg><use href="#i-dut"/></svg><b>Dutos e tanques</b><span>Estruturas enterradas</span></div><div class="fx-item"><svg><use href="#i-plat"/></svg><b>Offshore</b><span>Plataformas e píeres</span></div><div class="fx-item"><svg><use href="#i-navio"/></svg><b>Naval</b><span>Cascos e embarcações</span></div><div class="fx-item"><svg><use href="#i-fab"/></svg><b>Industrial</b><span>Plantas e subestações</span></div></div><div class="fx-grupo" aria-hidden="true"><div class="fx-item"><svg><use href="#i-dut"/></svg><b>Dutos e tanques</b><span>Estruturas enterradas</span></div><div class="fx-item"><svg><use href="#i-plat"/></svg><b>Offshore</b><span>Plataformas e píeres</span></div><div class="fx-item"><svg><use href="#i-navio"/></svg><b>Naval</b><span>Cascos e embarcações</span></div><div class="fx-item"><svg><use href="#i-fab"/></svg><b>Industrial</b><span>Plantas e subestações</span></div></div><div class="fx-grupo" aria-hidden="true"><div class="fx-item"><svg><use href="#i-dut"/></svg><b>Dutos e tanques</b><span>Estruturas enterradas</span></div><div class="fx-item"><svg><use href="#i-plat"/></svg><b>Offshore</b><span>Plataformas e píeres</span></div><div class="fx-item"><svg><use href="#i-navio"/></svg><b>Naval</b><span>Cascos e embarcações</span></div><div class="fx-item"><svg><use href="#i-fab"/></svg><b>Industrial</b><span>Plantas e subestações</span></div></div></div>
 </section>
 
 <!-- O QUE VOCÊ ENCONTRA AQUI -->
 <section class="secao">
   <div class="wrap">
     <div class="secao-head rv">
-      <div><p class="kicker">A TESTETECH</p><h2>Tudo o que oferecemos,<br>em um só lugar</h2></div>
+      <h2>Tudo o que oferecemos em um só lugar</h2>
       <p class="lead">Engenharia, equipamentos e ferramentas para manter seu ativo protegido contra a corrosão.</p>
     </div>
     <div class="mapa-grid">
       <a class="mapa rv" href="sobre.html">
+        <span class="mapa-num" aria-hidden="true">01</span>
         <span class="ico"><svg><use href="#i-pessoas"/></svg></span>
         <h3>Sobre nós</h3>
         <p>Quem somos, como trabalhamos e o que guia cada projeto da TESTETECH.</p>
         <span class="ir">Conhecer a empresa <svg><use href="#i-seta"/></svg></span>
       </a>
       <a class="mapa rv" href="servicos.html">
+        <span class="mapa-num" aria-hidden="true">02</span>
         <span class="ico"><svg><use href="#i-escudo"/></svg></span>
         <h3>Soluções e serviços</h3>
         <p>Proteção catódica, projetos elétricos, inspeções, SPDA, consultoria e treinamentos.</p>
         <span class="ir">Ver soluções <svg><use href="#i-seta"/></svg></span>
       </a>
       <a class="mapa rv" href="ferramentas.html">
+        <span class="mapa-num" aria-hidden="true">03</span>
         <span class="ico"><svg><use href="#i-ferr"/></svg></span>
         <h3>Ferramentas</h3>
         <p>Simulador de proteção catódica e calculadora de resistividade do solo, grátis.</p>
         <span class="ir">Usar as ferramentas <svg><use href="#i-seta"/></svg></span>
       </a>
       <a class="mapa rv" href="projetos.html">
+        <span class="mapa-num" aria-hidden="true">04</span>
         <span class="ico"><svg><use href="#i-foto"/></svg></span>
         <h3>Projetos</h3>
         <p>Registros de obras e inspeções em terra, no mar e em plantas industriais.</p>
         <span class="ir">Ver projetos <svg><use href="#i-seta"/></svg></span>
       </a>
       <a class="mapa rv" href="produtos.html">
+        <span class="mapa-num" aria-hidden="true">05</span>
         <span class="ico"><svg><use href="#i-caixa"/></svg></span>
         <h3>Produtos</h3>
         <p>Ânodos inertes, retificadores, eletrodos, cabos e conectores e instrumentos de medição.</p>
         <span class="ir">Ver produtos <svg><use href="#i-seta"/></svg></span>
       </a>
       <a class="mapa rv escuro" href="contato.html" data-kato="orcamento">
+        <span class="mapa-num" aria-hidden="true">06</span>
         <span class="ico"><svg><use href="#i-wpp"/></svg></span>
         <h3>Pedir orçamento</h3>
         <p>Responda 6 perguntas rápidas e envie seu pedido direto para um engenheiro.</p>
@@ -161,7 +173,7 @@
 <section class="secao branco">
   <div class="wrap">
     <div class="secao-head rv">
-      <div><p class="kicker">Soluções e serviços</p><h2>Soluções completas para<br>projetos industriais</h2></div>
+      <h2>Soluções completas para projetos industriais</h2>
       <p class="lead">Da especificação ao comissionamento, com a mesma equipe técnica acompanhando cada etapa.</p>
     </div>
     <div class="servicos-grid">
@@ -204,8 +216,8 @@
 <section class="secao">
   <div class="wrap">
     <div class="secao-head rv">
-      <div><p class="kicker">Ferramentas</p><h2>Entenda e meça<br>na prática</h2></div>
-      <p class="lead">Gratuitas, direto no navegador.</p>
+      <h2>Entenda e meça na prática</h2>
+      <p class="lead">Duas ferramentas gratuitas, direto no navegador, para entender a proteção catódica e avaliar o solo.</p>
     </div>
     <div class="ferr-teaser">
       <article class="ferr-card rv">
@@ -223,31 +235,34 @@
   </div>
 </section>
 
-<!-- PROJETOS (PRÉVIA) -->
-<section class="secao galeria">
+<!-- PROJETOS + PRODUTOS (resumo) -->
+<section class="secao branco">
   <div class="wrap">
     <div class="secao-head rv">
-      <div><p class="kicker">Projetos</p><h2>Em campo, em terra e no mar</h2></div>
+      <h2>Do campo ao fornecimento</h2>
+      <p class="lead">Obras e inspeções em terra e no mar, e os equipamentos para manter a proteção catódica funcionando.</p>
     </div>
-    <div class="gal-grid rv">
-      <button class="gal-item big" data-c="offshore" data-legenda="Inspeção em plataforma offshore"><div class="foto"><div class="ph"><svg><use href="#i-camera"/></svg>Foto 1</div></div><span class="legenda">Inspeção em plataforma offshore</span></button>
+    <div class="campo-forn">
+      <div class="cf-bloco rv">
+        <div class="cf-topo"><h3>Projetos realizados</h3><a class="cf-link" href="projetos.html">Ver todos <svg><use href="#i-seta"/></svg></a></div>
+        <div class="cf-fotos">
+      <button class="gal-item" data-c="offshore" data-legenda="Inspeção em plataforma offshore"><div class="foto"><div class="ph"><svg><use href="#i-camera"/></svg>Foto 1</div></div><span class="legenda">Inspeção em plataforma offshore</span></button>
       <button class="gal-item" data-c="onshore" data-legenda="Instalação de leito de ânodos"><div class="foto"><div class="ph"><svg><use href="#i-camera"/></svg>Foto 2</div></div><span class="legenda">Instalação de leito de ânodos</span></button>
-      <button class="gal-item tall" data-c="equip" data-legenda="Retificador ICCP instalado"><div class="foto"><div class="ph"><svg><use href="#i-camera"/></svg>Foto 3</div></div><span class="legenda">Retificador ICCP instalado</span></button>
+      <button class="gal-item" data-c="equip" data-legenda="Retificador ICCP instalado"><div class="foto"><div class="ph"><svg><use href="#i-camera"/></svg>Foto 3</div></div><span class="legenda">Retificador ICCP instalado</span></button>
       <button class="gal-item" data-c="onshore" data-legenda="Medição de potencial em duto"><div class="foto"><div class="ph"><svg><use href="#i-camera"/></svg>Foto 4</div></div><span class="legenda">Medição de potencial em duto</span></button>
+        </div>
+      </div>
+      <div class="cf-bloco rv">
+        <div class="cf-topo"><h3>Linhas de produto</h3><a class="cf-link" href="produtos.html">Ver todos <svg><use href="#i-seta"/></svg></a></div>
+        <div class="pl-lista">
+          <a class="pl-item" href="produtos.html"><span class="ico"><svg><use href="#i-raio"/></svg></span><span><b>Ânodos inertes</b><small>MMO, ferro-silício e grafite</small></span><svg class="seta"><use href="#i-seta"/></svg></a>
+          <a class="pl-item" href="produtos.html"><span class="ico"><svg><use href="#i-dut"/></svg></span><span><b>Retificadores</b><small>Corrente impressa para grandes estruturas</small></span><svg class="seta"><use href="#i-seta"/></svg></a>
+          <a class="pl-item" href="produtos.html"><span class="ico"><svg><use href="#i-alvo"/></svg></span><span><b>Eletrodos de referência</b><small>Medição de potencial em campo</small></span><svg class="seta"><use href="#i-seta"/></svg></a>
+          <a class="pl-item" href="produtos.html"><span class="ico"><svg><use href="#i-plano"/></svg></span><span><b>Cabos e conectores</b><small>Aplicações enterradas e submersas</small></span><svg class="seta"><use href="#i-seta"/></svg></a>
+        </div>
+        <a class="btn btn-escuro cf-loja" href="produtos.html"><svg><use href="#i-carrinho"/></svg>Ver catálogo de produtos</a>
+      </div>
     </div>
-    <div class="mais"><a class="btn btn-sinal" href="projetos.html">Ver todos os projetos <svg><use href="#i-seta"/></svg></a></div>
-  </div>
-</section>
-
-<!-- PRODUTOS (PRÉVIA) -->
-<section class="secao produtos">
-  <div class="wrap">
-    <div class="secao-head rv">
-      <div><p class="kicker">Produtos</p><h2>Equipamentos para<br>proteção catódica</h2></div>
-      <p class="lead">Consulte especificações, disponibilidade e prazos.</p>
-    </div>
-    <div class="prod-grid" id="prod-grid" data-limite="3"></div>
-    <div class="mais"><a class="btn btn-escuro" href="produtos.html">Ver todos os produtos <svg><use href="#i-seta"/></svg></a></div>
   </div>
 </section>
 
@@ -255,7 +270,28 @@
   <button class="fechar" aria-label="Fechar">×</button>
   <div class="caixa"><div class="foto"><div class="ph"><svg><use href="#i-camera"/></svg><span id="lb-txt"></span></div></div></div>
 </div>
-
+<section class="wrap cta-secao" id="contato">
+  <div class="cta2 rv">
+    <svg class="cta2-deco" viewBox="0 0 600 300" aria-hidden="true" preserveAspectRatio="none"><path d="M0 70 C60 68 110 74 160 70 C190 68 205 210 250 212 C300 214 380 205 460 208 S560 206 600 206" fill="none" stroke="#F5B82E" stroke-width="3"/><rect x="0" y="150" width="600" height="150" fill="rgba(63,181,138,.08)"/><line x1="0" y1="150" x2="600" y2="150" stroke="#3FB58A" stroke-width="1.5" stroke-dasharray="6 7"/></svg>
+    <div class="cta2-txt">
+      <h2>Conte com a TESTETECH no seu próximo projeto</h2>
+      <p>Fale direto com um engenheiro sobre as necessidades técnicas do seu ativo e receba uma proposta sob medida.</p>
+      <ol class="cta2-passos">
+        <li><b>1</b><span>Conte o que precisa</span></li>
+        <li><b>2</b><span>Um engenheiro analisa</span></li>
+        <li><b>3</b><span>Receba a proposta</span></li>
+      </ol>
+    </div>
+    <div class="cta2-acoes">
+      <a class="btn btn-sinal cta2-btn" href="contato.html" data-kato="orcamento"><svg><use href="#i-kato"/></svg>Montar meu pedido de orçamento</a>
+      <p class="cta2-ou">Leva menos de um minuto, com o assistente Kato.</p>
+      <div class="cta2-diretos">
+        <a class="cta2-dir" href="https://wa.me/5522998103245?text=Ol%C3%A1%21%20Vim%20pelo%20site%20e%20gostaria%20de%20solicitar%20uma%20proposta." target="_blank" rel="noopener"><span class="ic"><svg><use href="#i-wpp"/></svg></span><span><small>WhatsApp</small>+55 22 99810-3245</span></a>
+        <a class="cta2-dir" href="mailto:contato@testetech.com.br?subject=Solicita%C3%A7%C3%A3o%20de%20proposta"><span class="ic"><svg><use href="#i-mail"/></svg></span><span><small>E-mail</small>contato@testetech.com.br</span></a>
+      </div>
+    </div>
+  </div>
+</section>
 </main>
 
 <footer class="rodape">
@@ -283,9 +319,9 @@
       </div>
     </div>
     <div class="rod-base">
-      <span>© <span id="ano"></span> TESTETECH ENGINEERING. Todos os direitos reservados.</span>
-      <span class="rod-base-dir"><a href="https://nickgomes.com" target="_blank" rel="noopener">Site feito por Nick Gomes</a>
-      <a class="rod-topo" href="#topo" aria-label="Voltar ao topo">Topo <svg><use href="#i-seta"/></svg></a></span>
+      <span class="rod-copy">© <span id="ano"></span> TESTETECH ENGINEERING. <span>Todos os direitos reservados.</span></span>
+      <a class="rod-credito" href="https://nickgomes.com" target="_blank" rel="noopener">Site feito por Nick Gomes</a>
+      <span class="rod-base-dir"><a class="rod-topo" href="#topo" aria-label="Voltar ao topo">Topo <svg><use href="#i-seta"/></svg></a></span>
     </div>
   </div>
 </footer>
@@ -309,6 +345,7 @@
   <p class="kato-rodape" id="kato-rodape"></p>
 </section>
 
+<script src="assets/i18n.js"></script>
 <script src="assets/site.js"></script>
 <script src="assets/kato.js"></script>
 </body>

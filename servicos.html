@@ -9,6 +9,16 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css">
+<script>
+/* idioma salvo e transição entre páginas (antes de desenhar a página) */
+(function(d){var h=d.documentElement,l=null;
+try{l=new URLSearchParams(location.search).get("lang")||localStorage.getItem("tt-lang");}catch(e){}
+if(!l)l=/^pt/i.test(navigator.language||"pt")?"pt":"en";
+h.setAttribute("data-lang",l);
+h.classList.add("CSSViewTransitionRule" in window?"vt":"sem-vt");
+if(l==="en"){h.classList.add("i18n-pend");setTimeout(function(){h.classList.remove("i18n-pend");},1500);}
+})(document);
+</script>
 </head>
 <body>
 
@@ -52,6 +62,7 @@
       <svg><use href="#i-logo"/></svg>
       <span class="brand-txt">TESTETECH<small>ENGINEERING</small></span>
     </a>
+    <div class="idioma" role="group" aria-label="Idioma / Language" data-no-i18n><button type="button" data-lang="pt" aria-pressed="true">PT</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div>
     <button class="burger" aria-label="Abrir menu" aria-expanded="false" aria-controls="menu"><span></span><span></span><span></span></button>
     <nav class="menu" id="menu" aria-label="Principal">
       <a href="index.html">Início</a>
@@ -70,7 +81,7 @@
 <section class="secao" id="servicos">
   <div class="wrap">
     <div class="secao-head rv">
-      <div><p class="kicker">Soluções e serviços</p><h2>Corrosão sob<br>controle</h2></div>
+      <h2>Corrosão sob controle</h2>
       <p class="lead">Controle de corrosão para estruturas metálicas enterradas ou submersas: dutos, tanques, cascos, plataformas e píeres.</p>
     </div>
     <article class="destaque rv" style="min-height:440px">
@@ -87,14 +98,14 @@
         <h3>Corrente impressa (ICCP)</h3>
         <p>Um retificador injeta corrente contínua na estrutura por meio de ânodos inertes. Indicado para estruturas grandes e solos de alta resistividade.</p>
         <ul><li><svg><use href="#i-check"/></svg>Dutos longos e tanques</li><li><svg><use href="#i-check"/></svg>Corrente ajustável conforme a necessidade</li><li><svg><use href="#i-check"/></svg>Projeto, comissionamento e manutenção</li></ul>
-        <a class="btn btn-escuro" href="https://wa.me/5522998103245?text=Olá!%20Quero%20falar%20sobre%20corrente%20impressa%20(ICCP)." target="_blank" rel="noopener">Falar sobre corrente impressa (iccp)</a>
+        <a class="btn btn-escuro" href="https://wa.me/5522998103245?text=Olá!%20Quero%20falar%20sobre%20corrente%20impressa%20(ICCP)." target="_blank" rel="noopener">Falar sobre este serviço</a>
       </article>
       <article class="serv-card rv">
         <span class="ico"><svg><use href="#i-escudo"/></svg></span>
         <h3>Ânodos de sacrifício</h3>
         <p>Um metal mais ativo, como zinco, alumínio ou magnésio, se desgasta no lugar da estrutura. Não precisa de energia externa.</p>
         <ul><li><svg><use href="#i-check"/></svg>Estruturas menores e ambientes marinhos</li><li><svg><use href="#i-check"/></svg>Cascos e embarcações</li><li><svg><use href="#i-check"/></svg>Substituição ao fim da vida útil</li></ul>
-        <a class="btn btn-escuro" href="https://wa.me/5522998103245?text=Olá!%20Quero%20falar%20sobre%20ânodos%20de%20sacrifício." target="_blank" rel="noopener">Falar sobre ânodos de sacrifício</a>
+        <a class="btn btn-escuro" href="https://wa.me/5522998103245?text=Olá!%20Quero%20falar%20sobre%20ânodos%20de%20sacrifício." target="_blank" rel="noopener">Falar sobre este serviço</a>
       </article>
     </div>
   </div>
@@ -103,7 +114,7 @@
 <section class="secao branco">
   <div class="wrap">
     <div class="secao-head rv">
-      <div><p class="kicker">Outras soluções</p><h2>Engenharia para todo<br>o ativo</h2></div>
+      <h2>Engenharia para todo o ativo</h2>
     </div>
     <div class="serv-det">
       <article class="serv-card rv">
@@ -111,28 +122,28 @@
         <h3>Projetos Elétricos</h3>
         <p>Desenvolvimento, detalhamento e modernização de sistemas elétricos industriais e navais.</p>
         <ul><li><svg><use href="#i-check"/></svg>Desenvolvimento de projetos</li><li><svg><use href="#i-check"/></svg>Detalhamento técnico</li><li><svg><use href="#i-check"/></svg>Modernização de sistemas existentes</li></ul>
-        <a class="btn btn-escuro" href="https://wa.me/5522998103245?text=Olá!%20Quero%20falar%20sobre%20projetos%20elétricos." target="_blank" rel="noopener">Falar sobre projetos elétricos</a>
+        <a class="btn btn-escuro" href="https://wa.me/5522998103245?text=Olá!%20Quero%20falar%20sobre%20projetos%20elétricos." target="_blank" rel="noopener">Falar sobre este serviço</a>
       </article>
       <article class="serv-card rv">
         <span class="ico"><svg><use href="#i-lupa"/></svg></span>
         <h3>Inspeções e Ensaios</h3>
         <p>Inspeções técnicas, levantamentos de campo e avaliação da integridade de ativos.</p>
         <ul><li><svg><use href="#i-check"/></svg>Medição de potenciais</li><li><svg><use href="#i-check"/></svg>Avaliação do sistema de proteção catódica</li><li><svg><use href="#i-check"/></svg>Relatório técnico ao final</li></ul>
-        <a class="btn btn-escuro" href="https://wa.me/5522998103245?text=Olá!%20Quero%20falar%20sobre%20inspeções%20e%20ensaios." target="_blank" rel="noopener">Falar sobre inspeções e ensaios</a>
+        <a class="btn btn-escuro" href="https://wa.me/5522998103245?text=Olá!%20Quero%20falar%20sobre%20inspeções%20e%20ensaios." target="_blank" rel="noopener">Falar sobre este serviço</a>
       </article>
       <article class="serv-card rv">
         <span class="ico"><svg><use href="#i-spda"/></svg></span>
         <h3>SPDA e Aterramento</h3>
         <p>Projetos, inspeções e manutenção de sistemas de proteção contra descargas atmosféricas.</p>
         <ul><li><svg><use href="#i-check"/></svg>Projeto e inspeção de SPDA</li><li><svg><use href="#i-check"/></svg>Aterramento</li><li><svg><use href="#i-check"/></svg>Referência: ABNT NBR 5419</li></ul>
-        <a class="btn btn-escuro" href="https://wa.me/5522998103245?text=Olá!%20Quero%20falar%20sobre%20SPDA%20e%20aterramento." target="_blank" rel="noopener">Falar sobre spda e aterramento</a>
+        <a class="btn btn-escuro" href="https://wa.me/5522998103245?text=Olá!%20Quero%20falar%20sobre%20SPDA%20e%20aterramento." target="_blank" rel="noopener">Falar sobre este serviço</a>
       </article>
       <article class="serv-card rv">
         <span class="ico"><svg><use href="#i-aula"/></svg></span>
         <h3>Consultoria e Treinamentos</h3>
         <p>Consultoria técnica, controle de corrosão e capacitação profissional especializada.</p>
         <ul><li><svg><use href="#i-check"/></svg>Consultoria em controle de corrosão</li><li><svg><use href="#i-check"/></svg>Treinamento de equipes</li><li><svg><use href="#i-check"/></svg>Conteúdo ajustado a cada empresa</li></ul>
-        <a class="btn btn-escuro" href="https://wa.me/5522998103245?text=Olá!%20Quero%20falar%20sobre%20consultoria%20e%20treinamentos." target="_blank" rel="noopener">Falar sobre consultoria e treinamentos</a>
+        <a class="btn btn-escuro" href="https://wa.me/5522998103245?text=Olá!%20Quero%20falar%20sobre%20consultoria%20e%20treinamentos." target="_blank" rel="noopener">Falar sobre este serviço</a>
       </article>
     </div>
   </div>
@@ -141,36 +152,35 @@
 <section class="secao" id="processo">
   <div class="wrap">
     <div class="secao-head rv">
-      <div><p class="kicker">Como trabalhamos</p><h2>Do diagnóstico ao<br>ativo protegido</h2></div>
+      <h2>Do diagnóstico ao ativo protegido</h2>
     </div>
-    <div class="passos rv">
-      <div class="passo"><h3>Diagnóstico</h3><p>Levantamento de campo, medições e análise das condições de corrosão do ativo.</p></div>
-      <div class="passo"><h3>Projeto</h3><p>Dimensionamento do sistema e especificação de materiais conforme normas aplicáveis.</p></div>
-      <div class="passo"><h3>Instalação</h3><p>Execução, montagem e comissionamento com registro técnico de cada etapa.</p></div>
-      <div class="passo"><h3>Monitoramento</h3><p>Inspeções periódicas e manutenção para manter o ativo dentro da faixa de proteção.</p></div>
+    <div class="passos2 rv">
+      <div class="passo2"><span class="p-num">01</span><h3>Diagnóstico</h3><p>Levantamento de campo, medições e análise das condições de corrosão do ativo.</p></div>
+      <div class="passo2"><span class="p-num">02</span><h3>Projeto</h3><p>Dimensionamento do sistema e especificação de materiais conforme normas aplicáveis.</p></div>
+      <div class="passo2"><span class="p-num">03</span><h3>Instalação</h3><p>Execução, montagem e comissionamento com registro técnico de cada etapa.</p></div>
+      <div class="passo2"><span class="p-num">04</span><h3>Monitoramento</h3><p>Inspeções periódicas e manutenção para manter o ativo dentro da faixa de proteção.</p></div>
     </div>
-  </div>
-</section>
-
-<!-- ÁREAS DE ATUAÇÃO -->
-<section class="atuacao" aria-label="Áreas de atuação">
-  <div class="wrap atuacao-grid">
-    <div class="atuacao-item"><svg><use href="#i-dut"/></svg><div><b>Dutos e tanques</b><span>Estruturas enterradas</span></div></div>
-    <div class="atuacao-item"><svg><use href="#i-plat"/></svg><div><b>Offshore</b><span>Plataformas e píeres</span></div></div>
-    <div class="atuacao-item"><svg><use href="#i-navio"/></svg><div><b>Naval</b><span>Cascos e embarcações</span></div></div>
-    <div class="atuacao-item"><svg><use href="#i-fab"/></svg><div><b>Industrial</b><span>Plantas e subestações</span></div></div>
   </div>
 </section>
 <section class="wrap cta-secao" id="contato">
-  <div class="cta rv">
-    <div>
+  <div class="cta2 rv">
+    <svg class="cta2-deco" viewBox="0 0 600 300" aria-hidden="true" preserveAspectRatio="none"><path d="M0 70 C60 68 110 74 160 70 C190 68 205 210 250 212 C300 214 380 205 460 208 S560 206 600 206" fill="none" stroke="#F5B82E" stroke-width="3"/><rect x="0" y="150" width="600" height="150" fill="rgba(63,181,138,.08)"/><line x1="0" y1="150" x2="600" y2="150" stroke="#3FB58A" stroke-width="1.5" stroke-dasharray="6 7"/></svg>
+    <div class="cta2-txt">
       <h2>Conte com a TESTETECH no seu próximo projeto</h2>
-      <p>Fale direto com um engenheiro sobre as necessidades técnicas do seu ativo e receba uma proposta.</p>
+      <p>Fale direto com um engenheiro sobre as necessidades técnicas do seu ativo e receba uma proposta sob medida.</p>
+      <ol class="cta2-passos">
+        <li><b>1</b><span>Conte o que precisa</span></li>
+        <li><b>2</b><span>Um engenheiro analisa</span></li>
+        <li><b>3</b><span>Receba a proposta</span></li>
+      </ol>
     </div>
-    <div class="cta-acoes">
-      <a class="btn btn-sinal" href="https://wa.me/5522998103245?text=Ol%C3%A1%2C%20gostaria%20de%20solicitar%20uma%20proposta%20t%C3%A9cnica." target="_blank" rel="noopener"><svg><use href="#i-wpp"/></svg>Solicitar orçamento</a>
-      <a class="contato" href="https://wa.me/5522998103245" target="_blank" rel="noopener"><svg><use href="#i-wpp"/></svg>+55 22 99810-3245</a>
-      <a class="contato" href="mailto:contato@testetech.com.br?subject=Solicita%C3%A7%C3%A3o%20de%20proposta"><svg><use href="#i-mail"/></svg>contato@testetech.com.br</a>
+    <div class="cta2-acoes">
+      <a class="btn btn-sinal cta2-btn" href="contato.html" data-kato="orcamento"><svg><use href="#i-kato"/></svg>Montar meu pedido de orçamento</a>
+      <p class="cta2-ou">Leva menos de um minuto, com o assistente Kato.</p>
+      <div class="cta2-diretos">
+        <a class="cta2-dir" href="https://wa.me/5522998103245?text=Ol%C3%A1%21%20Vim%20pelo%20site%20e%20gostaria%20de%20solicitar%20uma%20proposta." target="_blank" rel="noopener"><span class="ic"><svg><use href="#i-wpp"/></svg></span><span><small>WhatsApp</small>+55 22 99810-3245</span></a>
+        <a class="cta2-dir" href="mailto:contato@testetech.com.br?subject=Solicita%C3%A7%C3%A3o%20de%20proposta"><span class="ic"><svg><use href="#i-mail"/></svg></span><span><small>E-mail</small>contato@testetech.com.br</span></a>
+      </div>
     </div>
   </div>
 </section>
@@ -201,9 +211,9 @@
       </div>
     </div>
     <div class="rod-base">
-      <span>© <span id="ano"></span> TESTETECH ENGINEERING. Todos os direitos reservados.</span>
-      <span class="rod-base-dir"><a href="https://nickgomes.com" target="_blank" rel="noopener">Site feito por Nick Gomes</a>
-      <a class="rod-topo" href="#topo" aria-label="Voltar ao topo">Topo <svg><use href="#i-seta"/></svg></a></span>
+      <span class="rod-copy">© <span id="ano"></span> TESTETECH ENGINEERING. <span>Todos os direitos reservados.</span></span>
+      <a class="rod-credito" href="https://nickgomes.com" target="_blank" rel="noopener">Site feito por Nick Gomes</a>
+      <span class="rod-base-dir"><a class="rod-topo" href="#topo" aria-label="Voltar ao topo">Topo <svg><use href="#i-seta"/></svg></a></span>
     </div>
   </div>
 </footer>
@@ -227,6 +237,7 @@
   <p class="kato-rodape" id="kato-rodape"></p>
 </section>
 
+<script src="assets/i18n.js"></script>
 <script src="assets/site.js"></script>
 <script src="assets/kato.js"></script>
 </body>

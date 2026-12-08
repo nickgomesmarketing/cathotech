@@ -155,7 +155,7 @@ var KATO = {
         pag: "Payment options:<ul><li><b>In Brazil:</b> Pix, bank slip (boleto) or credit card, in full or up to 3 installments</li><li><b>Companies:</b> invoiced, with a deferred bank slip</li><li><b>From abroad:</b> quote and international wire transfer in USD or EUR (Latin America and Africa)</li></ul>",
         eng: "Of course. Tap the button below to reach the technical team on WhatsApp.",
         equip: "TESTETECH supplies cathodic protection equipment, in stock or made to order. Which one are you interested in?",
-        ferramentas: "The site has two free tools: a <b>cathodic protection simulator</b>, where you adjust the rectifier current and see how much of the pipeline is protected, and a <b>soil resistivity calculator</b> using the Wenner method (tools are in Portuguese).",
+        ferramentas: "The site has two free tools: a <b>cathodic protection simulator</b>, where you adjust the rectifier current and see how much of the pipeline is protected, and a <b>soil resistivity calculator</b> using the Wenner method.",
         fallback: "I'd rather leave that one to an engineer so I don't give you anything inaccurate. Want to send your question to the team on WhatsApp?"
       },
       equips: [
@@ -202,7 +202,7 @@ var KATO = {
   var celular = function(){ return window.matchMedia("(max-width:600px)").matches; };
 
   var est = {
-    lang: /^pt/i.test(navigator.language || "pt") ? "pt" : "en",
+    lang: window.TT ? TT.lang : (/^pt/i.test(navigator.language || "pt") ? "pt" : "en"),
     iniciado: false, aberto: false, etapa: null, passo: 0, lead: {}, fila: Promise.resolve()
   };
   var T = function(){ return KATO.textos[est.lang]; };

@@ -9,6 +9,16 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css">
+<script>
+/* idioma salvo e transição entre páginas (antes de desenhar a página) */
+(function(d){var h=d.documentElement,l=null;
+try{l=new URLSearchParams(location.search).get("lang")||localStorage.getItem("tt-lang");}catch(e){}
+if(!l)l=/^pt/i.test(navigator.language||"pt")?"pt":"en";
+h.setAttribute("data-lang",l);
+h.classList.add("CSSViewTransitionRule" in window?"vt":"sem-vt");
+if(l==="en"){h.classList.add("i18n-pend");setTimeout(function(){h.classList.remove("i18n-pend");},1500);}
+})(document);
+</script>
 </head>
 <body>
 
@@ -52,6 +62,7 @@
       <svg><use href="#i-logo"/></svg>
       <span class="brand-txt">TESTETECH<small>ENGINEERING</small></span>
     </a>
+    <div class="idioma" role="group" aria-label="Idioma / Language" data-no-i18n><button type="button" data-lang="pt" aria-pressed="true">PT</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div>
     <button class="burger" aria-label="Abrir menu" aria-expanded="false" aria-controls="menu"><span></span><span></span><span></span></button>
     <nav class="menu" id="menu" aria-label="Principal">
       <a href="index.html">Início</a>
@@ -67,20 +78,28 @@
 </header>
 
 <main class="interna">
-<section class="secao produtos" id="equipamentos">
+<section class="secao loja" id="equipamentos">
   <div class="wrap">
     <div class="secao-head rv">
-      <div><p class="kicker">Produtos</p><h2>Nossas linhas de produto</h2></div>
-      <p class="lead">Cada item abre uma conversa já com o produto escrito. Os impostos são somados no fechamento do pedido.</p>
+      <h2>Produtos para proteção catódica</h2>
+      <p class="lead">Uma prévia do nosso catálogo. Em Ver mais detalhes você confere preço, estoque e variações e finaliza a compra na loja online.</p>
     </div>
-    <div class="prod-grid" id="prod-grid" data-servicos></div>
+    <div class="loja-barra rv">
+      <div class="filtros loja-filtros" role="group" aria-label="Filtrar por categoria" id="loja-filtros"></div>
+      <div class="loja-dir">
+        <span class="loja-conta" id="loja-conta"></span>
+        <a class="btn btn-escuro loja-ir" id="loja-ir" href="#" target="_blank" rel="noopener"><svg><use href="#i-carrinho"/></svg>Ir para a loja</a>
+      </div>
+    </div>
+    <div class="loja-grid" id="prod-grid" data-loja></div>
+    <p class="aviso">Preços sem impostos: os impostos são somados no fechamento do pedido.</p>
   </div>
 </section>
 
-<section class="secao">
+<section class="secao branco">
   <div class="wrap">
     <div class="secao-head rv">
-      <div><p class="kicker">Como comprar</p><h2>Três jeitos de<br>fazer seu pedido</h2></div>
+      <h2>Três jeitos de fazer seu pedido</h2>
     </div>
     <div class="compra-passos">
       <div class="compra-passo rv"><b>01</b><h3>Pronta entrega</h3><p>Itens em estoque são despachados em até 2 dias úteis depois da confirmação do pagamento.</p></div>
@@ -90,10 +109,10 @@
   </div>
 </section>
 
-<section class="secao branco" id="pagamento">
+<section class="secao" id="pagamento">
   <div class="wrap">
     <div class="secao-head rv">
-      <div><p class="kicker">Pagamento</p><h2>Formas de<br>pagamento</h2></div>
+      <h2>Formas de pagamento</h2>
       <p class="lead">Para clientes no Brasil, empresas e pedidos do exterior.</p>
     </div>
     <div class="pag-grid rv">
@@ -113,19 +132,19 @@
       </article>
       <article class="pag">
         <span class="ico"><svg><use href="#i-globo"/></svg></span>
-        <h3>International clients</h3>
-        <p>Latin America and Africa: request a quote and pay by international wire transfer in USD or EUR, at the day's exchange rate.</p>
-        <div class="metodos"><span>USD</span><span>EUR</span><span>Wire transfer</span></div>
-        <a class="btn btn-escuro" href="https://wa.me/5522998103245?text=Hello%21%20I%27d%20like%20a%20quote%20for%20an%20international%20order." target="_blank" rel="noopener">Request a quote</a>
+        <h3>Clientes no exterior</h3>
+        <p>América Latina e África: peça um orçamento e pague por transferência internacional em dólar ou euro, pelo câmbio do dia.</p>
+        <div class="metodos"><span>USD</span><span>EUR</span><span>Transferência</span></div>
+        <a class="btn btn-escuro" href="https://wa.me/5522998103245?text=Hello%21%20I%27d%20like%20a%20quote%20for%20an%20international%20order." target="_blank" rel="noopener">Pedir orçamento internacional</a>
       </article>
     </div>
   </div>
 </section>
 
-<section class="secao" id="duvidas">
+<section class="secao branco" id="duvidas">
   <div class="wrap">
     <div class="secao-head rv">
-      <div><p class="kicker">Dúvidas frequentes</p><h2>Antes de comprar</h2></div>
+      <h2>Dúvidas frequentes</h2>
     </div>
     <div class="faq rv">
       <details><summary>Os preços já incluem impostos?</summary><p>Não. Os impostos são calculados e somados no fechamento do pedido, conforme os dados da compra.</p></details>
@@ -167,9 +186,9 @@
       </div>
     </div>
     <div class="rod-base">
-      <span>© <span id="ano"></span> TESTETECH ENGINEERING. Todos os direitos reservados.</span>
-      <span class="rod-base-dir"><a href="https://nickgomes.com" target="_blank" rel="noopener">Site feito por Nick Gomes</a>
-      <a class="rod-topo" href="#topo" aria-label="Voltar ao topo">Topo <svg><use href="#i-seta"/></svg></a></span>
+      <span class="rod-copy">© <span id="ano"></span> TESTETECH ENGINEERING. <span>Todos os direitos reservados.</span></span>
+      <a class="rod-credito" href="https://nickgomes.com" target="_blank" rel="noopener">Site feito por Nick Gomes</a>
+      <span class="rod-base-dir"><a class="rod-topo" href="#topo" aria-label="Voltar ao topo">Topo <svg><use href="#i-seta"/></svg></a></span>
     </div>
   </div>
 </footer>
@@ -193,6 +212,7 @@
   <p class="kato-rodape" id="kato-rodape"></p>
 </section>
 
+<script src="assets/i18n.js"></script>
 <script src="assets/site.js"></script>
 <script src="assets/kato.js"></script>
 </body>

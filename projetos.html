@@ -9,6 +9,16 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css">
+<script>
+/* idioma salvo e transição entre páginas (antes de desenhar a página) */
+(function(d){var h=d.documentElement,l=null;
+try{l=new URLSearchParams(location.search).get("lang")||localStorage.getItem("tt-lang");}catch(e){}
+if(!l)l=/^pt/i.test(navigator.language||"pt")?"pt":"en";
+h.setAttribute("data-lang",l);
+h.classList.add("CSSViewTransitionRule" in window?"vt":"sem-vt");
+if(l==="en"){h.classList.add("i18n-pend");setTimeout(function(){h.classList.remove("i18n-pend");},1500);}
+})(document);
+</script>
 </head>
 <body>
 
@@ -52,6 +62,7 @@
       <svg><use href="#i-logo"/></svg>
       <span class="brand-txt">TESTETECH<small>ENGINEERING</small></span>
     </a>
+    <div class="idioma" role="group" aria-label="Idioma / Language" data-no-i18n><button type="button" data-lang="pt" aria-pressed="true">PT</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div>
     <button class="burger" aria-label="Abrir menu" aria-expanded="false" aria-controls="menu"><span></span><span></span><span></span></button>
     <nav class="menu" id="menu" aria-label="Principal">
       <a href="index.html">Início</a>
@@ -67,25 +78,29 @@
 </header>
 
 <main class="interna">
-<section class="secao galeria" id="galeria">
+<section class="secao proj2" id="galeria">
   <div class="wrap">
     <div class="secao-head rv">
-      <div><p class="kicker">Projetos</p><h2>Em campo, em terra<br>e no mar</h2></div>
+      <h2>Em campo, em terra e no mar</h2>
+      <p class="lead">Registros de obras, inspeções e equipamentos instalados pela TESTETECH em diferentes ambientes.</p>
+    </div>
+    <div class="proj2-barra rv">
       <div class="filtros" role="group" aria-label="Filtrar fotos">
         <button aria-pressed="true" data-f="todos">Todos</button>
         <button aria-pressed="false" data-f="onshore">Onshore</button>
         <button aria-pressed="false" data-f="offshore">Offshore</button>
         <button aria-pressed="false" data-f="equip">Equipamentos</button>
       </div>
+      <span class="proj2-conta" id="gal-conta">7 registros</span>
     </div>
     <div class="gal-grid rv" id="gal-grid">
-      <button class="gal-item big" data-c="offshore" data-legenda="Inspeção em plataforma offshore"><div class="foto"><div class="ph"><svg><use href="#i-camera"/></svg>Foto 1</div></div><span class="legenda">Inspeção em plataforma offshore</span></button>
-      <button class="gal-item" data-c="onshore" data-legenda="Instalação de leito de ânodos"><div class="foto"><div class="ph"><svg><use href="#i-camera"/></svg>Foto 2</div></div><span class="legenda">Instalação de leito de ânodos</span></button>
-      <button class="gal-item tall" data-c="equip" data-legenda="Retificador ICCP instalado"><div class="foto"><div class="ph"><svg><use href="#i-camera"/></svg>Foto 3</div></div><span class="legenda">Retificador ICCP instalado</span></button>
-      <button class="gal-item" data-c="onshore" data-legenda="Medição de potencial em duto"><div class="foto"><div class="ph"><svg><use href="#i-camera"/></svg>Foto 4</div></div><span class="legenda">Medição de potencial em duto</span></button>
-      <button class="gal-item" data-c="offshore" data-legenda="Proteção de casco de embarcação"><div class="foto"><div class="ph"><svg><use href="#i-camera"/></svg>Foto 5</div></div><span class="legenda">Proteção de casco de embarcação</span></button>
-      <button class="gal-item" data-c="equip" data-legenda="Ânodos de sacrifício"><div class="foto"><div class="ph"><svg><use href="#i-camera"/></svg>Foto 6</div></div><span class="legenda">Ânodos de sacrifício</span></button>
-      <button class="gal-item" data-c="onshore" data-legenda="SPDA em planta industrial"><div class="foto"><div class="ph"><svg><use href="#i-camera"/></svg>Foto 7</div></div><span class="legenda">SPDA em planta industrial</span></button>
+      <button class="gal-item big" data-c="offshore" data-legenda="Inspeção em plataforma offshore"><div class="foto"><div class="ph"><svg><use href="#i-camera"/></svg>Foto 1</div></div><span class="gal-tag">Offshore</span><span class="legenda">Inspeção em plataforma offshore</span></button>
+      <button class="gal-item" data-c="onshore" data-legenda="Instalação de leito de ânodos"><div class="foto"><div class="ph"><svg><use href="#i-camera"/></svg>Foto 2</div></div><span class="gal-tag">Onshore</span><span class="legenda">Instalação de leito de ânodos</span></button>
+      <button class="gal-item tall" data-c="equip" data-legenda="Retificador ICCP instalado"><div class="foto"><div class="ph"><svg><use href="#i-camera"/></svg>Foto 3</div></div><span class="gal-tag">Equipamentos</span><span class="legenda">Retificador ICCP instalado</span></button>
+      <button class="gal-item" data-c="onshore" data-legenda="Medição de potencial em duto"><div class="foto"><div class="ph"><svg><use href="#i-camera"/></svg>Foto 4</div></div><span class="gal-tag">Onshore</span><span class="legenda">Medição de potencial em duto</span></button>
+      <button class="gal-item" data-c="offshore" data-legenda="Proteção de casco de embarcação"><div class="foto"><div class="ph"><svg><use href="#i-camera"/></svg>Foto 5</div></div><span class="gal-tag">Offshore</span><span class="legenda">Proteção de casco de embarcação</span></button>
+      <button class="gal-item" data-c="equip" data-legenda="Ânodos de sacrifício"><div class="foto"><div class="ph"><svg><use href="#i-camera"/></svg>Foto 6</div></div><span class="gal-tag">Equipamentos</span><span class="legenda">Ânodos de sacrifício</span></button>
+      <button class="gal-item" data-c="onshore" data-legenda="SPDA em planta industrial"><div class="foto"><div class="ph"><svg><use href="#i-camera"/></svg>Foto 7</div></div><span class="gal-tag">Onshore</span><span class="legenda">SPDA em planta industrial</span></button>
     </div>
   </div>
 </section>
@@ -122,9 +137,9 @@
       </div>
     </div>
     <div class="rod-base">
-      <span>© <span id="ano"></span> TESTETECH ENGINEERING. Todos os direitos reservados.</span>
-      <span class="rod-base-dir"><a href="https://nickgomes.com" target="_blank" rel="noopener">Site feito por Nick Gomes</a>
-      <a class="rod-topo" href="#topo" aria-label="Voltar ao topo">Topo <svg><use href="#i-seta"/></svg></a></span>
+      <span class="rod-copy">© <span id="ano"></span> TESTETECH ENGINEERING. <span>Todos os direitos reservados.</span></span>
+      <a class="rod-credito" href="https://nickgomes.com" target="_blank" rel="noopener">Site feito por Nick Gomes</a>
+      <span class="rod-base-dir"><a class="rod-topo" href="#topo" aria-label="Voltar ao topo">Topo <svg><use href="#i-seta"/></svg></a></span>
     </div>
   </div>
 </footer>
@@ -148,6 +163,7 @@
   <p class="kato-rodape" id="kato-rodape"></p>
 </section>
 
+<script src="assets/i18n.js"></script>
 <script src="assets/site.js"></script>
 <script src="assets/kato.js"></script>
 </body>

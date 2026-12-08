@@ -20,7 +20,9 @@ var SIM = {
 (function(){
   var $ = function(id){ return document.getElementById(id); };
   var NS = "http://www.w3.org/2000/svg";
-  var COR = { corr: "#D9613F", prot: "#2FA57A", sobre: "#8E72E0" };
+  var L = window.TT ? TT.t : function(s, v){ return v ? s.replace(/\{(\w+)\}/g, function(m, k){ return v[k]; }) : s; };
+  var D = window.TT ? TT.dec : function(v, c){ return v.toFixed(c).replace(".", ","); };
+  var COR = { corr: "#E8684A", prot: "#3FB58A", sobre: "#A98BF5" };
   var reduz = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var svg = $("sim2"), slider = $("sim-i");
   if (!svg) return;
@@ -29,7 +31,7 @@ var SIM = {
 
   function E(x){ var r = SIM.revestimento[est.rev]; return SIM.eNatural + est.I * r.R0 * Math.exp(-x / r.L); }
   function estado(m){ return m < SIM.limProtecao ? "corr" : (m > SIM.limSobre ? "sobre" : "prot"); }
-  function n(v, c){ return v.toFixed(c).replace(".", ","); }
+  function n(v, c){ return D(v, c); }
   function fmtV(m){ return "−" + n(m, 2) + " V"; }
   function km(v){ return (v < 10 && v % 1 ? n(v, 1) : n(v, v % 1 ? 1 : 0)) + " km"; }
   function el(tag, attrs, pai, txt){
@@ -67,13 +69,13 @@ var SIM = {
     el("stop", { offset: 1, "stop-color": "#0B2233", "stop-opacity": .28 }, vol);
 
     // ---- corte do terreno ----
-    el("rect", { x: 0, y: G.solo, width: W, height: G.gy0 - 34 - G.solo, fill: "#F1ECE3" }, svg);
+    el("rect", { x: 0, y: G.solo, width: W, height: G.gy0 - 34 - G.solo, fill: "#E6EDF1" }, svg);
     el("rect", { x: 0, y: G.solo, width: W, height: G.gy0 - 34 - G.solo, fill: "url(#hachura)" }, svg);
     el("line", { x1: 0, x2: W, y1: G.solo, y2: G.solo, stroke: "#2E4A5C", "stroke-width": 1.6 }, svg);
     var sim = "";
     for (var hx = 6; hx < W; hx += 26) sim += "M" + hx + " " + (G.solo + 1) + " l-7 9 M" + (hx + 6) + " " + (G.solo + 1) + " l-7 9 M" + (hx + 12) + " " + (G.solo + 1) + " l-7 9 ";
     el("path", { d: sim, stroke: "#2E4A5C", "stroke-width": .9, opacity: .55 }, svg);
-    if (!c) el("text", { x: W - 8, y: G.solo - 8, "text-anchor": "end", "class": "s2-mini", style: "font-size:" + t(11) }, svg, "NÍVEL DO TERRENO");
+    if (!c) el("text", { x: W - 8, y: G.solo - 8, "text-anchor": "end", "class": "s2-mini", style: "font-size:" + t(11) }, svg, L("NÍVEL DO TERRENO"));
 
     // retificador (1)
     var rx = c ? 14 : 36, rw = c ? 72 : 78, rh = c ? 46 : 44, ry = G.solo - rh - 14;
@@ -86,7 +88,7 @@ var SIM = {
 
     // leito de ânodos (2)
     var ax = rx + 10, ay = G.py - 34, aw = rw - 20, ah = 70;
-    el("rect", { x: ax - 6, y: ay - 6, width: aw + 12, height: ah + 12, rx: 6, fill: "#E6DDCF", stroke: "#2E4A5C", "stroke-width": 1, "stroke-dasharray": "4 3" }, svg);
+    el("rect", { x: ax - 6, y: ay - 6, width: aw + 12, height: ah + 12, rx: 6, fill: "#D3DEE4", stroke: "#2E4A5C", "stroke-width": 1, "stroke-dasharray": "4 3" }, svg);
     [0, .5, 1].forEach(function(p){ el("rect", { x: ax + p * (aw - 8), y: ay, width: 8, height: ah, rx: 2, fill: "#2E4A5C" }, svg); });
     G.anodo = { x: ax + aw / 2, y: G.py };
 
@@ -126,10 +128,10 @@ var SIM = {
     // ---- gráfico do potencial (mesma escala do duto) ----
     var gy = function(m){ return G.gy0 + (Math.min(Math.max(m, G.mmin), G.mmax) - G.mmin) / (G.mmax - G.mmin) * (G.gy1 - G.gy0); };
     G.gy = gy;
-    el("rect", { x: G.x0, y: gy(SIM.limProtecao), width: G.x1 - G.x0, height: gy(SIM.limSobre) - gy(SIM.limProtecao), fill: "rgba(47,165,122,.10)" }, svg);
-    [[SIM.limProtecao, "−0,85 V  critério de proteção"], [SIM.limSobre, "−1,20 V  limite de sobreproteção"]].forEach(function(l){
-      el("line", { x1: G.x0, x2: G.x1, y1: gy(l[0]), y2: gy(l[0]), stroke: "#2FA57A", "stroke-width": 1, "stroke-dasharray": "5 4" }, svg);
-      el("text", { x: G.x1 - 4, y: gy(l[0]) - 5, "text-anchor": "end", "class": "s2-mini s2-halo", style: "font-size:" + t(c ? 9.5 : 10.5) + ";fill:#23845F" }, svg, c ? l[1].split("  ")[0] : l[1]);
+    el("rect", { x: G.x0, y: gy(SIM.limProtecao), width: G.x1 - G.x0, height: gy(SIM.limSobre) - gy(SIM.limProtecao), fill: "rgba(63,181,138,.13)" }, svg);
+    [[SIM.limProtecao, "−" + n(SIM.limProtecao, 2) + " V  " + L("critério de proteção")], [SIM.limSobre, "−" + n(SIM.limSobre, 2) + " V  " + L("limite de sobreproteção")]].forEach(function(l){
+      el("line", { x1: G.x0, x2: G.x1, y1: gy(l[0]), y2: gy(l[0]), stroke: "#3FB58A", "stroke-width": 1, "stroke-dasharray": "5 4" }, svg);
+      el("text", { x: G.x1 - 4, y: gy(l[0]) - 5, "text-anchor": "end", "class": "s2-mini s2-halo", style: "font-size:" + t(c ? 9.5 : 10.5) + ";fill:#2A9A72" }, svg, c ? l[1].split("  ")[0] : l[1]);
     });
     [.4, .8, 1.2, 1.6].forEach(function(m){
       el("line", { x1: G.x0 - 5, x2: G.x0, y1: gy(m), y2: gy(m), stroke: "#6F8796" }, svg);
@@ -138,8 +140,8 @@ var SIM = {
     el("line", { x1: G.x0, x2: G.x0, y1: G.gy0, y2: G.gy1, stroke: "#6F8796" }, svg);
     el("line", { x1: G.x0, x2: G.x1, y1: G.gy1, y2: G.gy1, stroke: "#6F8796" }, svg);
     var ex = c ? 14 : G.x0 - 58;
-    el("text", { x: ex, y: (G.gy0 + G.gy1) / 2, "text-anchor": "middle", transform: "rotate(-90 " + ex + " " + (G.gy0 + G.gy1) / 2 + ")", "class": "s2-mini", style: "font-size:" + t(10.5) }, svg, "POTENCIAL (V Cu/CuSO₄)");
-    el("text", { x: G.x0, y: G.gy1 + 22 * Math.min(f, 1.2), "class": "s2-mini", style: "font-size:" + t(10.5) }, svg, "DISTÂNCIA DO PONTO DE DRENAGEM");
+    el("text", { x: ex, y: (G.gy0 + G.gy1) / 2, "text-anchor": "middle", transform: "rotate(-90 " + ex + " " + (G.gy0 + G.gy1) / 2 + ")", "class": "s2-mini", style: "font-size:" + t(10.5) }, svg, L("POTENCIAL (V Cu/CuSO₄)"));
+    el("text", { x: G.x0, y: G.gy1 + 22 * Math.min(f, 1.2), "class": "s2-mini", style: "font-size:" + t(10.5) }, svg, L("DISTÂNCIA DO PONTO DE DRENAGEM"));
     G.curva = el("path", { fill: "none", stroke: "#0B2233", "stroke-width": 2.4, "stroke-linejoin": "round" }, svg);
 
     // ---- cursor de leitura ----
@@ -203,25 +205,25 @@ var SIM = {
     $("k-fim").style.color = COR[estado(mf)];
     $("sim-i-val").textContent = n(est.I, 1) + " A";
     slider.style.setProperty("--p", (est.I / 20 * 100) + "%");
-    slider.setAttribute("aria-valuetext", n(est.I, 1) + " ampères, " + cob + "% do duto protegido");
-    $("rev-nota").textContent = r.nota;
+    slider.setAttribute("aria-valuetext", L("{i} ampères, {p}% do duto protegido", { i: n(est.I, 1), p: cob }));
+    $("rev-nota").textContent = L(r.nota);
 
     // diagnóstico com números
     var xc = cruza(SIM.limProtecao), xs = cruza(SIM.limSobre), corrFim = mf < SIM.limProtecao, sobIni = mi > SIM.limSobre;
     var tit, txt, cls;
-    if (est.I === 0) { cls = "perigo"; tit = "Sistema desligado."; txt = "Todo o duto está abaixo do critério de proteção e sujeito à corrosão."; }
+    if (est.I === 0) { cls = "perigo"; tit = L("Sistema desligado."); txt = L("Todo o duto está abaixo do critério de proteção e sujeito à corrosão."); }
     else if (corrFim && sobIni) {
-      cls = "perigo"; tit = "Um único ponto de drenagem não atende.";
-      txt = "Os primeiros " + km(xs) + " ficam sobreprotegidos e os últimos " + km(est.ext - (xc != null ? xc : 0)) + " ficam abaixo de −0,85 V. A solução de projeto é adicionar pontos de injeção ou recuperar o revestimento.";
+      cls = "perigo"; tit = L("Um único ponto de drenagem não atende.");
+      txt = L("Os primeiros {a} ficam sobreprotegidos e os últimos {b} ficam abaixo de −0,85 V. A solução de projeto é adicionar pontos de injeção ou recuperar o revestimento.", { a: km(xs), b: km(est.ext - (xc != null ? xc : 0)) });
     }
-    else if (corrFim) { cls = "alerta"; tit = "Proteção incompleta."; txt = (xc != null ? "Os últimos " + km(est.ext - xc) + " do duto ficam" : "O duto inteiro fica") + " abaixo de −0,85 V. Aumente a corrente do retificador."; }
-    else if (sobIni) { cls = "alerta"; tit = "Sobreproteção."; txt = "Os primeiros " + km(xs) + " passam de −1,20 V, com risco de descolamento do revestimento. Reduza a corrente."; }
-    else { cls = "ok"; tit = "Duto 100% protegido."; txt = "O potencial fica entre −0,85 V e −1,20 V em toda a extensão, de " + fmtV(mi) + " a " + fmtV(mf) + "."; }
+    else if (corrFim) { cls = "alerta"; tit = L("Proteção incompleta."); txt = xc != null ? L("Os últimos {a} do duto ficam abaixo de −0,85 V. Aumente a corrente do retificador.", { a: km(est.ext - xc) }) : L("O duto inteiro fica abaixo de −0,85 V. Aumente a corrente do retificador."); }
+    else if (sobIni) { cls = "alerta"; tit = L("Sobreproteção."); txt = L("Os primeiros {a} passam de −1,20 V, com risco de descolamento do revestimento. Reduza a corrente.", { a: km(xs) }); }
+    else { cls = "ok"; tit = L("Duto 100% protegido."); txt = L("O potencial fica entre −0,85 V e −1,20 V em toda a extensão, de {a} a {b}.", { a: fmtV(mi), b: fmtV(mf) }); }
     $("sim-msg").className = "sim2-status " + cls;
     $("sim-msg-t").textContent = tit;
     $("sim-msg-p").textContent = txt;
 
-    var msg = "Olá! Usei o simulador do site (duto de " + est.ext + " km, revestimento " + r.nome + ") e quero dimensionar a proteção catódica do meu ativo.";
+    var msg = L("Olá! Usei o simulador do site (duto de {km} km, revestimento {rev}) e quero dimensionar a proteção catódica do meu ativo.", { km: est.ext, rev: L(r.nome) });
     $("sim-cta").href = "https://wa.me/" + SIM.whatsapp + "?text=" + encodeURIComponent(msg);
   }
 
@@ -233,7 +235,7 @@ var SIM = {
     var lim = G.bw / 2 + 4, dx = Math.min(G.W - lim, Math.max(lim, x)) - x;
     G.curBox.setAttribute("transform", "translate(" + dx.toFixed(1) + " 0)");
     G.curV.textContent = fmtV(m);
-    G.curK.textContent = "a " + km(kmx) + (G.W < 700 ? "" : " do retificador");
+    G.curK.textContent = G.W < 700 ? L("a {km}", { km: km(kmx) }) : L("a {km} do retificador", { km: km(kmx) });
   }
 
   /* Cursor: mouse, dedo e teclado */
@@ -280,11 +282,11 @@ var WENNER = {
   whatsapp: "5522998103245",
   // Faixas de agressividade por resistividade (Ω·m). Referência usual de mercado.
   classes: [
-    { max: 10,       nome: "Muito corrosivo",         curto: "Muito corrosivo", cor: "#D9613F", nivel: "perigo", frase: "Solo bem agressivo: o aço enterrado tende a corroer rápido sem proteção catódica." },
-    { max: 20,       nome: "Corrosivo",               curto: "Corrosivo",       cor: "#E8873E", nivel: "perigo", frase: "Solo agressivo. A proteção catódica precisa ser planejada com cuidado." },
-    { max: 50,       nome: "Moderadamente corrosivo", curto: "Moderado",        cor: "#E3A21A", nivel: "alerta", frase: "Agressividade moderada. Vale avaliar a proteção catódica para o ativo." },
-    { max: 100,      nome: "Levemente corrosivo",     curto: "Leve",            cor: "#8DB35E", nivel: "ok",     frase: "Solo pouco agressivo, mas o revestimento e a proteção ainda merecem atenção." },
-    { max: Infinity, nome: "Pouco corrosivo",         curto: "Pouco corrosivo", cor: "#2FA57A", nivel: "ok",     frase: "Solo de baixa agressividade. O engenheiro ainda considera outros fatores do local." }
+    { max: 10,       nome: "Muito corrosivo",         curto: "Muito corrosivo", cor: "#E8684A", nivel: "perigo", frase: "Solo bem agressivo: o aço enterrado tende a corroer rápido sem proteção catódica." },
+    { max: 20,       nome: "Corrosivo",               curto: "Corrosivo",       cor: "#EF8F43", nivel: "perigo", frase: "Solo agressivo. A proteção catódica precisa ser planejada com cuidado." },
+    { max: 50,       nome: "Moderadamente corrosivo", curto: "Moderado",        cor: "#E5A41C", nivel: "alerta", frase: "Agressividade moderada. Vale avaliar a proteção catódica para o ativo." },
+    { max: 100,      nome: "Levemente corrosivo",     curto: "Leve",            cor: "#9CC46B", nivel: "ok",     frase: "Solo pouco agressivo, mas o revestimento e a proteção ainda merecem atenção." },
+    { max: Infinity, nome: "Pouco corrosivo",         curto: "Pouco corrosivo", cor: "#3FB58A", nivel: "ok",     frase: "Solo de baixa agressividade. O engenheiro ainda considera outros fatores do local." }
   ]
 };
 
@@ -293,6 +295,9 @@ var WENNER = {
   var NS = "http://www.w3.org/2000/svg", CHAVE = "testetech-wenner";
   var lista = $("leituras"), svg = $("w2");
   if (!lista || !svg) return;
+  var L = window.TT ? TT.t : function(s, v){ return v ? s.replace(/\{(\w+)\}/g, function(m, k){ return v[k]; }) : s; };
+  var D = window.TT ? TT.dec : function(v, c){ return v.toFixed(c).replace(".", ","); };
+  WENNER.classes.forEach(function(c){ c.nome = L(c.nome); c.curto = L(c.curto); c.frase = L(c.frase); });
   var un = "m", ativa = 0, linhas = null, G = {}, compactoAtual = null;
   try { linhas = JSON.parse(localStorage.getItem(CHAVE)); } catch (e) {}
   if (!Array.isArray(linhas) || !linhas.length) linhas = [{ a: "", R: "" }];
@@ -301,7 +306,7 @@ var WENNER = {
   function rho(l){ var a = num(l.a), R = num(l.R); return a && R ? 2 * Math.PI * a * R : null; }
   function conv(r){ return un === "m" ? r : r * 100; }
   function unid(){ return un === "m" ? "Ω·m" : "Ω·cm"; }
-  function fmt(v, casas){ return v.toLocaleString("pt-BR", { maximumFractionDigits: casas != null ? casas : (v < 10 ? 2 : 1) }); }
+  function fmt(v, casas){ var o = { maximumFractionDigits: casas != null ? casas : (v < 10 ? 2 : 1) }; return window.TT ? TT.loc(v, o) : v.toLocaleString("pt-BR", o); }
   function classe(r){ for (var i = 0; i < WENNER.classes.length; i++) if (r < WENNER.classes[i].max) return WENNER.classes[i]; }
   function salva(){ try { localStorage.setItem(CHAVE, JSON.stringify(linhas)); } catch (e) {} }
   function el(tag, attrs, pai, txt){
@@ -339,13 +344,13 @@ var WENNER = {
     var l = linhas[ativa] || {}, a = num(l.a), R = num(l.R);
 
     // ---- corte do terreno ----
-    el("rect", { x: 0, y: G.solo, width: W, height: G.corte - G.solo, fill: "#F1ECE3" }, svg);
+    el("rect", { x: 0, y: G.solo, width: W, height: G.corte - G.solo, fill: "#E6EDF1" }, svg);
     el("rect", { x: 0, y: G.solo, width: W, height: G.corte - G.solo, fill: "url(#hachura-w)" }, svg);
     el("line", { x1: 0, x2: W, y1: G.solo, y2: G.solo, stroke: "#2E4A5C", "stroke-width": 1.6 }, svg);
     var sim = "";
     for (var hx = 6; hx < W; hx += 26) sim += "M" + hx + " " + (G.solo + 1) + " l-7 9 M" + (hx + 6) + " " + (G.solo + 1) + " l-7 9 M" + (hx + 12) + " " + (G.solo + 1) + " l-7 9 ";
     el("path", { d: sim, stroke: "#2E4A5C", "stroke-width": .9, opacity: .55 }, svg);
-    if (!c) el("text", { x: W - 8, y: G.solo - 8, "text-anchor": "end", "class": "s2-mini", style: "font-size:" + t(11) }, svg, "NÍVEL DO TERRENO");
+    if (!c) el("text", { x: W - 8, y: G.solo - 8, "text-anchor": "end", "class": "s2-mini", style: "font-size:" + t(11) }, svg, L("NÍVEL DO TERRENO"));
 
     // espaçamento visual (escala logarítmica para caber de 0,5 m a 64 m)
     var sMax = c ? 132 : 190, sMin = c ? 46 : 70;
@@ -360,13 +365,13 @@ var WENNER = {
     el("line", { x1: G.cx, x2: xp + 6, y1: yf, y2: yf, stroke: "#4F6474", "stroke-width": .8, "stroke-dasharray": "2 3" }, svg);
     el("line", { x1: xp, x2: xp, y1: G.solo + 2, y2: yf - 1, stroke: "#4F6474", "stroke-width": 1, "marker-start": "url(#seta-w)", "marker-end": "url(#seta-w)" }, svg);
     el("text", { x: xp + 7, y: G.solo + prof / 2 + 4, "class": "s2-mini s2-halo-w", style: "font-size:" + t(10.5) }, svg, a ? "≈ " + fmt(a, 1) + " m" : "≈ a");
-    if (!c) el("text", { x: xp + 7, y: G.solo + prof / 2 + 18, "class": "s2-eixo s2-halo-w", style: "font-size:" + t(10) }, svg, "profundidade investigada");
+    if (!c) el("text", { x: xp + 7, y: G.solo + prof / 2 + 18, "class": "s2-eixo s2-halo-w", style: "font-size:" + t(10) }, svg, L("profundidade investigada"));
 
     // terrômetro (1)
     var tw = c ? 96 : 112, th = 46, tx = G.cx - tw / 2, ty = G.solo - th - 26;
     el("rect", { x: tx, y: ty, width: tw, height: th, rx: 4, fill: "#fff", stroke: "#0B2233", "stroke-width": 1.6 }, svg);
     el("text", { x: G.cx, y: ty + 27, "text-anchor": "middle", "class": "s2-num", style: "font-size:" + t(15) }, svg, R ? fmt(R, 2) + " Ω" : "— Ω");
-    el("text", { x: G.cx, y: ty + th - 6, "text-anchor": "middle", "class": "s2-mini", style: "font-size:" + t(8.5) }, svg, "TERRÔMETRO");
+    el("text", { x: G.cx, y: ty + th - 6, "text-anchor": "middle", "class": "s2-mini", style: "font-size:" + t(8.5) }, svg, L("TERRÔMETRO"));
     // cabos e eletrodos (2: corrente, 3: potencial)
     var saidas = [tx + 10, tx + tw * .36, tx + tw * .64, tx + tw - 10], nomes = ["C1", "P1", "P2", "C2"];
     xs.forEach(function(x, i){
@@ -413,13 +418,13 @@ var WENNER = {
     el("line", { x1: x0, x2: x0, y1: y0, y2: y1, stroke: "#6F8796" }, svg);
     el("line", { x1: x0, x2: x1, y1: y1, y2: y1, stroke: "#6F8796" }, svg);
     var ex = c ? 14 : x0 - 62;
-    el("text", { x: ex, y: (y0 + y1) / 2, "text-anchor": "middle", transform: "rotate(-90 " + ex + " " + (y0 + y1) / 2 + ")", "class": "s2-mini", style: "font-size:" + t(10.5) }, svg, "RESISTIVIDADE (" + unid().toUpperCase() + ")");
-    el("text", { x: x0, y: y1 + 38 * Math.min(G.f, 1.2), "class": "s2-mini", style: "font-size:" + t(10.5) }, svg, "ESPAÇAMENTO ENTRE ELETRODOS (m)");
+    el("text", { x: ex, y: (y0 + y1) / 2, "text-anchor": "middle", transform: "rotate(-90 " + ex + " " + (y0 + y1) / 2 + ")", "class": "s2-mini", style: "font-size:" + t(10.5) }, svg, L("RESISTIVIDADE") + " (" + unid().toUpperCase() + ")");
+    el("text", { x: x0, y: y1 + 38 * Math.min(G.f, 1.2), "class": "s2-mini", style: "font-size:" + t(10.5) }, svg, L("ESPAÇAMENTO ENTRE ELETRODOS (m)"));
 
     var pts = linhas.map(function(l, i){ return { i: i, a: num(l.a), r: rho(l) }; }).filter(function(p){ return p.r != null; })
       .sort(function(p, q){ return p.a - q.a; });
     if (!pts.length) {
-      el("text", { x: (x0 + x1) / 2, y: (y0 + y1) / 2, "text-anchor": "middle", "class": "s2-eixo", style: "font-size:" + t(13) }, svg, "Preencha uma leitura para ver o perfil do solo");
+      el("text", { x: (x0 + x1) / 2, y: (y0 + y1) / 2, "text-anchor": "middle", "class": "s2-eixo", style: "font-size:" + t(13) }, svg, L("Preencha uma leitura para ver o perfil do solo"));
       return;
     }
     // eixo x com folga e marcas "redondas"
@@ -450,10 +455,10 @@ var WENNER = {
       var row = document.createElement("div");
       row.className = "leit" + (i === ativa ? " ativa" : "");
       row.innerHTML =
-        '<label class="campo"><span class="sr">Espaçamento da leitura ' + (i + 1) + '</span><input inputmode="decimal" data-k="a" placeholder="ex.: 2" value="' + String(l.a).replace(/"/g, "") + '"><span class="un">m</span></label>' +
-        '<label class="campo"><span class="sr">Resistência da leitura ' + (i + 1) + '</span><input inputmode="decimal" data-k="R" placeholder="ex.: 8,5" value="' + String(l.R).replace(/"/g, "") + '"><span class="un">Ω</span></label>' +
+        '<label class="campo"><span class="sr">' + L("Espaçamento da leitura {n}", { n: i + 1 }) + '</span><input inputmode="decimal" data-k="a" placeholder="' + L("ex.: 2") + '" value="' + String(l.a).replace(/"/g, "") + '"><span class="un">m</span></label>' +
+        '<label class="campo"><span class="sr">' + L("Resistência da leitura {n}", { n: i + 1 }) + '</span><input inputmode="decimal" data-k="R" placeholder="' + L("ex.: 8,5") + '" value="' + String(l.R).replace(/"/g, "") + '"><span class="un">Ω</span></label>' +
         '<div class="rho"></div>' +
-        '<button class="rm" type="button" aria-label="Remover leitura ' + (i + 1) + '"' + (linhas.length === 1 ? " hidden" : "") + '>×</button>';
+        '<button class="rm" type="button" aria-label="' + L("Remover leitura {n}", { n: i + 1 }) + '"' + (linhas.length === 1 ? " hidden" : "") + '>×</button>';
       row.querySelectorAll("input").forEach(function(inp){
         inp.addEventListener("input", function(){ linhas[i][inp.dataset.k] = inp.value; ativa = i; marcaAtiva(); salva(); atualiza(); });
         inp.addEventListener("focus", function(){ if (ativa !== i) { ativa = i; marcaAtiva(); atualiza(); } });
@@ -483,8 +488,8 @@ var WENNER = {
       $("w-rho").textContent = "—"; $("w-rho").style.color = "";
       $("w-prof").textContent = "—";
       st.className = "sim2-status";
-      $("w-t").textContent = "Aguardando leitura.";
-      $("w-p").textContent = "Informe o espaçamento (a) e a resistência (R) lida no terrômetro.";
+      $("w-t").textContent = L("Aguardando leitura.");
+      $("w-p").textContent = L("Informe o espaçamento (a) e a resistência (R) lida no terrômetro.");
     } else {
       var l = linhas[idx], r = rho(l), cl = classe(r), a = num(l.a);
       $("w-rho").innerHTML = fmt(conv(r)) + '<small> ' + unid() + "</small>";
@@ -492,7 +497,7 @@ var WENNER = {
       $("w-prof").textContent = "≈ " + fmt(a, 1) + " m";
       st.className = "sim2-status " + cl.nivel;
       $("w-t").textContent = cl.nome + ".";
-      $("w-p").textContent = fmt(conv(r)) + " " + unid() + " com espaçamento de " + fmt(a, 1) + " m" + (linhas.length > 1 ? " (leitura " + (idx + 1) + ")" : "") + ". " + cl.frase;
+      $("w-p").textContent = L("{rho} com espaçamento de {a} m", { rho: fmt(conv(r)) + " " + unid(), a: fmt(a, 1) }) + (linhas.length > 1 ? " " + L("(leitura {n})", { n: idx + 1 }) : "") + ". " + cl.frase;
     }
     desenha();
     $("enviar").href = "https://wa.me/" + WENNER.whatsapp + "?text=" + encodeURIComponent(texto(true));
@@ -503,8 +508,8 @@ var WENNER = {
       var r = rho(l); if (r == null) return null;
       return "• a = " + fmt(num(l.a)) + " m | R = " + fmt(num(l.R)) + " Ω | ρ = " + fmt(conv(r)) + " " + unid() + " (" + classe(r).nome.toLowerCase() + ")";
     }).filter(Boolean);
-    var cab = paraWpp ? "Olá! Fiz medições de resistividade do solo (método Wenner) pela calculadora do site e gostaria de ajuda para interpretar:" : "Resistividade do solo (método Wenner), ρ = 2π × a × R";
-    return cab + "\n" + (val.length ? val.join("\n") : "(sem leituras ainda)") + (paraWpp ? "" : "\nCalculado na calculadora da TESTETECH ENGINEERING");
+    var cab = paraWpp ? L("Olá! Fiz medições de resistividade do solo (método Wenner) pela calculadora do site e gostaria de ajuda para interpretar:") : L("Resistividade do solo (método Wenner), ρ = 2π × a × R");
+    return cab + "\n" + (val.length ? val.join("\n") : L("(sem leituras ainda)")) + (paraWpp ? "" : "\n" + L("Calculado na calculadora da TESTETECH ENGINEERING"));
   }
 
   $("add-leit").addEventListener("click", function(){
@@ -520,7 +525,7 @@ var WENNER = {
   });
   $("copiar").addEventListener("click", function(){
     var btn = this, txt = texto(false);
-    function ok(){ btn.textContent = "Copiado!"; setTimeout(function(){ btn.textContent = "Copiar resultados"; }, 2000); }
+    function ok(){ btn.textContent = L("Copiado!"); setTimeout(function(){ btn.textContent = L("Copiar resultados"); }, 2000); }
     function fallback(){ var ta = document.createElement("textarea"); ta.value = txt; ta.style.position = "fixed"; ta.style.opacity = "0"; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); ok(); } catch (e) {} ta.remove(); }
     if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(txt).then(ok, fallback); else fallback();
   });
