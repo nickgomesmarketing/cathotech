@@ -1026,6 +1026,7 @@ html.sem-vt body.saindo{opacity:0;transition:opacity .24s ease}
 
 
 /* Correções V3 */
+.mais-duplo{gap:12px;flex-wrap:wrap}
 .header-inner .menu{order:2}
 .header-inner .idioma{order:3}
 .header-inner .burger{order:4}

@@ -77,8 +77,8 @@ var SITE = {
     var linkProduto = function(p){
       return loja ? loja + "/produtos/" + p.slug + "/" : WPP + encodeURIComponent(t("Olá! Vim pelo site e gostaria de mais detalhes sobre: ") + t(p.nome) + ".");
     };
-    var cartoes = [];
-    SITE.produtos.forEach(function(p){
+    var cartoes = [], limite = parseInt(grid.dataset.limite, 10);
+    SITE.produtos.slice(0, limite || SITE.produtos.length).forEach(function(p){
       var el = document.createElement("article");
       el.className = "lp rv"; el.dataset.cat = p.cat;
       var duvida = WPP + encodeURIComponent(t("Olá! Vim pelo site e tenho uma dúvida sobre: ") + t(p.nome) + ".");
@@ -94,7 +94,8 @@ var SITE = {
         "</div>";
       grid.appendChild(el); cartoes.push(el);
     });
-    // Serviços: só por orçamento
+    // Serviços: só por orçamento (não entra na prévia da página inicial)
+    if (!limite) {
     var sv = document.createElement("article");
     sv.className = "lp servico rv"; sv.dataset.cat = "Serviços";
     sv.innerHTML = '<div class="lp-foto"><div class="ph"><svg><use href="#i-kato"/></svg>' + t("Projeto · Inspeção · Medições · Instalação") + "</div></div>" +
@@ -103,8 +104,10 @@ var SITE = {
       '<span class="lp-preco"><b>' + t("Somente por orçamento") + "</b>" + t("Proposta feita por um engenheiro") + "</span>" +
       '<div class="lp-acoes"><a class="btn btn-sinal" href="contato.html" data-kato="orcamento">' + t("Pedir orçamento") + "</a></div></div>";
     grid.appendChild(sv); cartoes.push(sv);
+    }
 
-    // filtros por categoria
+    // filtros por categoria (só na página Produtos)
+    if ($("loja-filtros")) {
     var cats = ["Todos"];
     SITE.produtos.forEach(function(p){ if (cats.indexOf(p.cat) < 0) cats.push(p.cat); });
     cats.push("Serviços");
@@ -124,6 +127,7 @@ var SITE = {
       filtros.appendChild(b);
     });
     atualizaConta();
+    }
     var ir = $("loja-ir");
     if (ir) ir.href = loja || WPP + encodeURIComponent(t("Olá! Vim pelo site e quero comprar produtos da TESTETECH."));
   }

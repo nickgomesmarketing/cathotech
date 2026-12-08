@@ -435,4 +435,7 @@ EN = {
     "Foto 5": "Photo 5", "Foto 6": "Photo 6", "Foto 7": "Photo 7",
     "Foto da equipe em campo": "Photo of the team in the field",
     "Foto de obra de proteção catódica": "Photo of a cathodic protection job",
+    # ---------- prévia da loja na Início ----------
+    "Equipamentos à pronta entrega ou sob encomenda. Confira detalhes, preço e estoque na loja online.": "Equipment in stock or made to order. Check details, price and stock in the online store.",
+    "Ver todos os produtos": "See all products",
 }

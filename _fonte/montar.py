@@ -23,10 +23,10 @@ SPRITES = P["sprites"].rsplit("</svg>", 1)[0] + NOVOS_ICONES
 ABAS = [
     ("index.html", "Início"),
     ("sobre.html", "Sobre nós"),
+    ("produtos.html", "Produtos"),
     ("servicos.html", "Soluções e serviços"),
     ("ferramentas.html", "Ferramentas"),
     ("projetos.html", "Projetos"),
-    ("produtos.html", "Produtos"),
     ("contato.html", "Contato"),
 ]
 
@@ -247,8 +247,20 @@ inicio = f"""<!-- HERO -->
   </div>
 </section>
 
+<!-- LOJA (PRÉVIA) -->
+<section class="secao branco loja-previa">
+  <div class="wrap">
+{secao_head("", "Produtos para proteção catódica", "Equipamentos à pronta entrega ou sob encomenda. Confira detalhes, preço e estoque na loja online.")}
+    <div class="loja-grid" id="prod-grid" data-loja data-limite="4"></div>
+    <div class="mais mais-duplo">
+      <a class="btn btn-sinal" id="loja-ir" href="#" target="_blank" rel="noopener"><svg><use href="#i-carrinho"/></svg>Ir para a loja</a>
+      <a class="btn btn-escuro" href="produtos.html">Ver todos os produtos {seta()}</a>
+    </div>
+  </div>
+</section>
+
 <!-- SOLUÇÕES (PRÉVIA) -->
-<section class="secao branco">
+<section class="secao">
   <div class="wrap">
 {secao_head("", "Soluções completas para projetos industriais", "Da especificação ao comissionamento, com a mesma equipe técnica acompanhando cada etapa.")}
     {P["servicos_grid"].strip()}
@@ -257,7 +269,7 @@ inicio = f"""<!-- HERO -->
 </section>
 
 <!-- FERRAMENTAS (PRÉVIA) -->
-<section class="secao">
+<section class="secao branco">
   <div class="wrap">
 {secao_head("", "Entenda e meça na prática", "Duas ferramentas gratuitas, direto no navegador, para entender a proteção catódica e avaliar o solo.")}
     <div class="ferr-teaser">
@@ -277,7 +289,7 @@ inicio = f"""<!-- HERO -->
 </section>
 
 <!-- PROJETOS + PRODUTOS (resumo) -->
-<section class="secao branco">
+<section class="secao">
   <div class="wrap">
 {secao_head("", "Do campo ao fornecimento", "Obras e inspeções em terra e no mar, e os equipamentos para manter a proteção catódica funcionando.")}
     <div class="campo-forn">
