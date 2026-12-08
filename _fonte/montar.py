@@ -148,6 +148,12 @@ def pagina(arquivo, titulo, descricao, corpo, scripts=(), cta=False, head_extra=
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="icon" href="assets/icones/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/icones/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="assets/icones/apple-touch-icon.png">
+<link rel="manifest" href="assets/icones/site.webmanifest">
+<meta name="theme-color" content="#0B2233">
 <link rel="stylesheet" href="assets/style.css">{head_extra}
 <script>
 /* idioma salvo e transição entre páginas (antes de desenhar a página) */
